@@ -1,76 +1,90 @@
 # Notation {#sec-notation}
 
-This appendix fixes the meaning of every symbol the book uses, defines the abbreviations, and gives short definitions of the key terms. Each symbol has one meaning throughout, except where the tables note an exception. Where a chapter needs a local symbol, it defines it on the spot and does not reuse one from this table.
+This appendix lists the book's main symbols, abbreviations, and key terms. Where a chapter defines a symbol or term differently, the chapter's definition applies.
 
 ## Symbols {#sec-notation-symbols}
 
 | Symbol | Meaning |
-|---|---|
+|------------------|----------------------------------------------------------------------------------|
 | $\theta$ | Treatment effect (generic). For time-to-event outcomes $\theta = -\log \mathrm{HR}$, so that benefit is positive. In @sec-hierarchical, $\theta_j$ is the latent quantity for group $j$ on the stated scale, including the log odds of dumping or of response. |
-| $\delta$ | Treatment effect in the success criterion of FDA's draft Bayesian guidance, $\Pr(\delta > a \mid \text{data}) > c$. Used only when quoting that criterion; elsewhere the book writes $\theta$. |
-| $a$, $c$ | The minimum clinically relevant effect and the posterior probability threshold in that criterion. |
+| $\hat\theta$, $\hat\theta_n$ | Estimated treatment effect; the subscript identifies the data stage. |
+| $\delta$ | Treatment effect in the success criterion of FDA's draft Bayesian guidance, $\Pr(\delta > a \mid \text{data}) > c$. |
+| $a$, $c$ | The smallest effect that counts as a benefit (0 for superiority) and the posterior probability threshold in that criterion. |
 | $b$ | Threshold on the Bayes factor (or on the e-value, $b = 1/\alpha$), distinct from the posterior probability threshold $c$. |
 | $p_j$ | Response probability in arm $j$. The index $j = 0$ is the control arm. |
 | $n$, $n_j$ | Sample size in patients or, for time-to-event outcomes, the number of events. $n_j$ is the size of arm $j$. |
-| $I$ | Fisher information per patient (or per event). The total information is $nI$. |
+| $I$ | Fisher information per patient (or per event). The total information is $nI$. In @sec-survival, $I_k$ denotes time interval $k$. |
 | $Z_n$ | Standardized test statistic after $n$ observations. |
+| $\xi$ | Expected final standardized statistic, $\xi = \theta\sqrt{I_{\max}}$, in @sec-sequential and @sec-predictive. Here $I_{\max}$ is the planned total information. |
 | $y$, $y_{1:n}$, $Y$ | Observed data, the first $n$ observations, and the corresponding random variable. |
-| $\pi(\theta)$ | Prior density of $\theta$. |
+| $\pi(\theta)$ | Prior density of $\theta$. In the mixture cure model of @sec-survival, $\pi$ denotes the cured fraction. |
 | $\pi(\theta \mid y)$ | Posterior density of $\theta$ given the data. |
 | $p(y \mid \theta)$ | Likelihood of the data, read as a function of $\theta$. |
 | $\pi_0$, $\pi_a$ | Prior probabilities of the null and of the alternative hypothesis. |
+| $H_0$, $H_1$ | Null and alternative hypotheses. |
 | $\alpha$ | One-sided type I error rate, 0.025 unless stated otherwise. |
 | $\beta$ | Type II error rate. Power is $1-\beta$. |
-| $z_\alpha$ | Upper $\alpha$ quantile of the standard normal distribution. |
+| $z_\alpha$ | Upper $\alpha$ quantile of the standard normal distribution. With a posterior probability threshold as subscript, $z_c = \Phi^{-1}(c)$ and $z_{p^*} = \Phi^{-1}(p^*)$. |
+| $\Phi$ | Cumulative distribution function of the standard normal distribution. |
 | $\mathrm{BF}$, $\mathrm{BF}_{10}$ | Bayes factor, with $\mathrm{BF}_{10}$ in favor of the alternative over the null. |
 | $E_n$ | E-value, or test martingale, at stage $n$. |
 | $t$ | Information fraction in a group sequential design, the share of the planned information accrued so far. |
-| $T$ | Follow-up exposure in patient-years, as in the Gamma-Poisson model of @sec-gamma-poisson. |
-| $\mathrm{Beta}(a,b)$ | Beta distribution with shape parameters $a$ and $b$, the conjugate prior for a response probability. Here $a$ is a shape parameter and not the threshold $a$ of the success criterion above. |
+| $T$ | Observation time or follow-up exposure on the stated scale: weeks in @sec-lifecycle and patient-years in @sec-gamma-poisson. In @sec-survival, $T$ also denotes an individual event time. Sequential decision problems define $T$ as a stopping time or a maximum trial size. |
+| $\mathrm{Beta}(a,b)$ | Beta distribution with shape parameters $a$ and $b$, the conjugate prior for a response probability. Here $a$ and $b$ are shape parameters, distinct from the thresholds $a$ and $b$ above. |
 | $\mathrm{Gamma}(a_G,b_G)$ | Gamma distribution with shape $a_G$ and rate $b_G$, mean $a_G/b_G$, the conjugate prior for an event rate. The rate $b_G$ is measured in patient-years. |
-| $\tau$ | Standard deviation of a normal prior or group distribution. In @sec-hierarchical it is the between-group standard deviation. The SELECT cardiovascular reconstructions in Parts III to V use $\theta \sim N(0, \tau^2)$ with $\tau = 0.25$. |
-| $\tau_b$ | Between-stratum or between-arm standard deviation in the shrinkage examples of @sec-cases-alz, @sec-reanalyses-recovery and @sec-platform. The corresponding between-group scale used in these later examples, written $\tau$ in @sec-hierarchical. |
-| $p^*$ | Posterior probability threshold for continuous monitoring, calibrated by simulation so that the type I error is 0.025 (about 0.995 in the SELECT reconstruction). |
-| $d$ | Number of events in a time-to-event trial. It plays the role of $n$, with total information $I_n = d/4$ for the log hazard ratio (per-event information 1/4) under one to one allocation. |
-| $S$ | Score statistic, $S = \theta I_n$ on the mean path, with $Z = S/\sqrt{I_n}$. |
+| $\tau$ | Standard deviation of a normal prior or group distribution. In @sec-hierarchical it is the between-group standard deviation. The SELECT reconstructions use $\theta \sim N(0, \tau^2)$ with $\tau = 0.25$ unless stated otherwise. In @sec-survival, $\tau$ is the RMST horizon. |
+| $\tau_b$ | Between-group standard deviation in the shrinkage examples of @sec-cases-alz, @sec-reanalyses-recovery, @sec-borrowing and @sec-platform. It is written $\tau$ in @sec-hierarchical and $\tau_g$ in @sec-multiplicity. |
+| $a_0$ | Power-prior weight on the historical likelihood, between 0 and 1 (@sec-borrowing-power). |
+| $\tau_c$ | Precision linking current and historical parameters in a commensurate prior (@sec-borrowing-commensurate). |
+| $\omega$ | Prior standard deviation of the adult-pediatric effect difference (@sec-borrowing-pediatric). |
+| $p^*$ | Posterior probability threshold (about 0.995) for monitoring at every second event, up to 1,270 events, in the SELECT reconstruction, calibrated by simulation so that the type I error is 0.025. In @sec-evidence, $p^\star$ is a different threshold, on $\Pr(H_1 \mid y)$ in the point-null model. |
+| $d$, $D$ | Number of events in a time-to-event trial. It plays the role of $n$, with total information $I_n \approx d/4$ for the log hazard ratio (per-event information about 1/4) under one to one allocation. In @sec-survival, $D$ is this total and $d$ is the count in one arm. |
+| $S$, $S_n$ | Accumulated score in the normal approximation, $S_n = \hat\theta_n I_n$, with $Z_n = S_n/\sqrt{I_n}$. Its mean at fixed information is $\theta I_n$. In @sec-survival, $S(t)$ is the survival function. |
 | $L_n$ | Ockham penalty of a normal prior of scale $\tau$, $L_n = \log(1 + I_n\tau^2)$. In the large-information approximation the Bayes-factor bar is $Z_n^2 \ge L_n + 2\log b$, with $Z_n > 0$ for a one-sided claim. The exact bar for the normal mixture multiplies the right side by $1 + 1/(I_n\tau^2)$ (@sec-evidence, @sec-sequential, @sec-evalues). |
 | $I_n$ | Total information after $n$ observations, $nI$. |
+| $q$ | Information relative to a normal prior, $I_n\tau^2$. |
+| $C$ | Constant in the large-information Bayes bar. In @sec-evidence the bar is $L_n + C$ with $C = 2\log(\pi_0/\pi_a)$. In @sec-power the bar is $\log n + C$, where $C$ depends on the prior odds, on the prior density at the null and on the unit in which $n$ is counted. In @sec-sequential $C$ depends only on the scale of the prior. In all three, $C = 0$ for a unit-information prior at even prior odds. |
 | $N(\mu,\sigma^2)$ | Normal distribution with mean $\mu$ and variance $\sigma^2$. |
 | $X \sim F$ | $X$ is distributed as $F$. |
 | $\mid$ | Conditioning, as in $\pi(\theta \mid y)$. |
-| $\mathbb{E}$, $\mathbb{P}$ | Expectation and probability. The text says with respect to what: the prior, the posterior, or the sampling distribution. |
+| $\mathbb{E}$, $\mathrm{E}$; $\mathbb{P}$, $\Pr$ | Expectation and probability. The text says with respect to what: the prior, the posterior, or the sampling distribution. |
 
 ## Notation and package arguments {#sec-notation-args}
 
-The companion package `bayestrials` (@sec-software) uses plain-text argument names. The table maps the book's symbols to them.
+The companion package `bayestrials` (@sec-software) uses plain-text argument names. @tbl-notation-args maps the book's symbols to them.
 
 | Symbol | Argument | Meaning in the package |
-|---|---|---|
-| $\alpha$ | `alpha` | One-sided type I error, default 0.025. |
+|-------------|--------------|-------------------------------------------------------------------------|
+| $\alpha$ | `alpha` | One-sided type I error, usually defaulting to 0.025. In `decide_ss_alc` it is total interval noncoverage; in `safety_bf_monitor` it is the Ville level. Both default to 0.05. |
 | $\theta$ | `theta` | Treatment effect; for time-to-event outcomes $\theta = -\log \mathrm{HR}$. |
 | $p_0$, $p_1$ | `p0`, `p1` | Response probabilities in the control and treatment arms. |
-| $n$ | `n` | Number of patients or events. In @sec-testing, $n$ is the per-arm sample size with $n_0 = n_1 = n$, an explicit exception to the notation $n_j$ for arm sizes used elsewhere. In `oc_simulate` the interim sample sizes are given per arm in `looks`. |
-| number of simulated trials | `nsim` | Number of Monte Carlo replications. |
-| random seed | `seed` | If not `NULL`, the function calls `set.seed(seed)` first. |
-| $a$ | `a` | Minimum clinically relevant effect in $\Pr(\delta > a \mid \text{data}) > c$. |
+| $n$ | `n` | Number of patients or events. The two-arm formulas in @sec-testing, @sec-power and @sec-simulation use $n_0 = n_1 = n$. In the package, `n` is per arm in `z_test_binary` and total in `covadj_sim_trial`; check each function's help. In `oc_simulate` the interim sample sizes are given per arm in `looks`. |
+| number of simulated trials | `nsim`, `reps` | Number of Monte Carlo replications. |
+| random seed | `seed` | Seed for stochastic calculations or initial generator state, depending on the function. |
+| $a$ | `a` | Effect threshold in $\Pr(\delta > a \mid \text{data}) > c$ in functions such as `oc_simulate` and `threshold_flat`. Other functions use `a` for a distribution shape, regression intercept or generator multiplier; see their help. |
 
 : Book symbols and `bayestrials` arguments. {#tbl-notation-args}
 
 ## Abbreviations {#sec-notation-abbrev}
 
 | Abbreviation | Meaning |
-|---|---|
+|-------------------|---------------------------------------------------------------------------------|
 | BLA | Biologics License Application. |
 | BOIN | Bayesian optimal interval design for dose finding. |
+| CI | Confidence interval. |
 | CID | Complex innovative trial design. Also the name of the FDA paired meeting program for such designs (CID Paired Meeting Program). |
+| CP | Conditional power. |
 | CPIM | Critical Path Innovation Meetings, an FDA program for nonbinding, product-independent discussion of methods. |
 | CRM | Continual reassessment method, a model-based dose-finding design. |
 | CSR | Clinical study report. |
 | DDT | Drug development tool, as in the FDA qualification programs. |
+| DLT | Dose-limiting toxicity. |
 | DMC | Data monitoring committee. |
 | EMA | European Medicines Agency. |
+| EOP | End of phase, as in FDA Type B (EOP) meetings. |
 | ESS | Effective sample size of a prior (see Key terms). |
 | FDA | United States Food and Drug Administration. |
+| FDR | False discovery rate. |
 | FWER | Familywise error rate, the probability of at least one false positive among a family of hypotheses. |
 | HMA | Heads of Medicines Agencies. |
 | HR | Hazard ratio. In breast-cancer signature labels such as HR+/HER2-, hormone receptor status. |
@@ -78,34 +92,51 @@ The companion package `bayestrials` (@sec-software) uses plain-text argument nam
 | IND | Investigational New Drug application. |
 | IRT | Interactive response technology, the system that randomizes patients and assigns drug supply. |
 | ITT | Intention to treat, analysis of all randomized patients in the arms to which they were assigned. |
+| KL | Kullback-Leibler divergence. |
 | MAMS | Multi-arm multi-stage design. |
 | MAP | Meta-analytic-predictive prior, built from historical trials. |
+| MCMC | Markov chain Monte Carlo. |
 | MHRA | Medicines and Healthcare products Regulatory Agency (United Kingdom). |
 | MIDD | Model-informed drug development. |
+| MTD | Maximum tolerated dose. |
 | NDA | New Drug Application. |
 | OC | Operating characteristics of a design (see Key terms). |
 | PDUFA | Prescription Drug User Fee Act, the statute and commitment letters under which FDA programs such as CID are run. |
+| PP | Predictive probability. |
 | QALY | Quality-adjusted life year. |
 | RAR | Response-adaptive randomization. |
+| RMST | Restricted mean survival time. |
+| RR | Relative risk (risk ratio). |
 | SAP | Statistical analysis plan. |
-| SPA | Special protocol assessment, an agreement with FDA on a protocol's design and analysis. |
+| SD | Standard deviation. |
+| SE | Standard error. |
+| SPA | Special protocol assessment, FDA's process for reaching agreement with a sponsor on a protocol's design and planned analyses. |
+| SPRT | Sequential probability ratio test. |
+| TOST | Two one-sided tests. |
+| VE | Vaccine efficacy. |
 
 ## Key terms {#sec-notation-terms}
 
 **Assurance.** The probability of trial success averaged over a prior for the true effect, as opposed to power, which is computed at one assumed effect (@sec-power).
 
-**Concurrent control.** Control patients randomized during the same period as the patients on a given experimental arm. Control patients enrolled before that arm joined a platform trial are non-concurrent (@sec-platform).
+**Calibration.** Setting a success threshold so that the type I error under the stated monitoring plan stays within a prespecified level, usually 2.5 percent one-sided in this book (@sec-simulation).
 
-**Effective sample size.** The prior's information expressed as an equivalent amount of data under a stated model and matching rule. The units are patients for the Beta-binomial model, events for the log hazard ratio approximation, and patient-years of effective exposure for the Gamma-Poisson model (@sec-priors).
+**Concurrent control.** Control patients randomized during the same period as the patients on a given experimental arm. For the primary randomized comparison, controls should also have been eligible and able to be randomized to that arm. Control patients enrolled before that arm joined a platform trial are nonconcurrent (@sec-platform).
 
-**E-value.** A nonnegative statistic whose expectation under the null is at most one. A running product of nonnegative factors is a test supermartingale when each factor has conditional expectation at most one, given the preceding data, under every null distribution. By Ville's inequality, such a product allows valid decisions at any stopping time (@sec-evalues).
+**Effective sample size.** The prior's information expressed as an equivalent amount of data under a stated model and matching rule. The units are patients for the Beta-binomial model, events for the log hazard ratio approximation, and patient-years of effective exposure for the Gamma-Poisson model (@sec-priors, @sec-gamma-poisson).
 
 **Estimand.** The precise description of the treatment effect to be estimated: the treatment condition, the population, the variable, how intercurrent events are handled, and the population-level summary (ICH E9(R1), @sec-randomization).
 
+**E-value.** A nonnegative statistic whose expectation under the null is at most one. A running product of nonnegative factors is a test supermartingale when each factor has conditional expectation at most one, given the preceding data, under every null distribution. By Ville's inequality, such a product allows valid decisions at any stopping time (@sec-evalues).
+
+**Familywise error rate.** The probability of at least one false positive claim in a specified family of hypotheses (@sec-multiplicity).
+
+**Information fraction.** The share of the planned information accrued so far. It equals the share of patients or events only when information is proportional to those counts (@sec-sequential, @sec-predictive).
+
 **Intercurrent event.** An event after treatment starts that affects the interpretation or existence of the measurements, such as discontinuation, rescue medication or death.
 
-**Operating characteristics.** The frequentist behavior of a design under stated scenarios, usually by simulation: type I error, power, expected sample size, bias (@sec-simulation).
+**Operating characteristics.** The frequentist behavior of a design under stated scenarios, usually found by simulation: type I error, power, expected sample size, bias (@sec-simulation).
 
-**Predictive probability.** The probability, given the data so far, that a trial will meet its success criterion at the planned end, averaging over the unseen future data (@sec-predictive).
+**Posterior probability of benefit.** $\Pr(\delta > a \mid \text{data})$, the probability that the treatment effect exceeds $a$. FDA's draft Bayesian guidance compares it with the threshold $c$ (@sec-evidence).
 
-**Posterior probability of benefit.** $\Pr(\delta > a \mid \text{data})$, the quantity compared with the threshold $c$ in FDA's draft Bayesian guidance (@sec-evidence).
+**Predictive probability.** The probability, given the data so far, that the current trial or a specified future trial will meet its success criterion, averaging over the unseen future data (@sec-predictive).

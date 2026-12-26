@@ -16,10 +16,10 @@ book:
         href: https://github.com/VadimSokolov/bayestrials
         text: "R package bayestrials"
       - icon: easel
-        href: https://nytel.ai/testing/
+        href: https://vsokolov.org/bayesian_trials_lab/labs.html
         text: "Interactive lab"
   page-footer:
-    center: "Code: [R package bayestrials](https://github.com/VadimSokolov/bayestrials) | Interactive lab: [nytel.ai/testing](https://nytel.ai/testing/)"
+    center: "Code: [R package bayestrials](https://github.com/VadimSokolov/bayestrials) | Interactive lab: [vsokolov.org/bayesian_trials_lab/labs.html](https://vsokolov.org/bayesian_trials_lab/labs.html)"
   chapters:
     - index.qmd
     - part: "Trials, Decisions, and Regulation"
@@ -107,6 +107,10 @@ knitr:
     dev: png
     dpi: 320
 
+filters:
+  - path: tablespace.lua
+    at: pre-ast
+
 format:
   html:
     theme: cosmo
@@ -135,6 +139,23 @@ format:
       text: |
         \usepackage{needspace}
         \usepackage{fvextra}
-        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
+        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,fontsize=\small,commandchars=\\\{\}}
         \fvset{breaklines=true,breakanywhere=true}
-        \AtBeginDocument{\let\verbatim\relax\let\endverbatim\relax\DefineVerbatimEnvironment{verbatim}{Verbatim}{breaklines,breakanywhere}}
+        \AtBeginDocument{\let\verbatim\relax\let\endverbatim\relax\DefineVerbatimEnvironment{verbatim}{Verbatim}{breaklines,breakanywhere,fontsize=\small}}
+        \AtBeginDocument{\tcbset{before={\par\pagebreak[0]\noindent},after={\par}}}
+        \renewcommand*{\figureformat}{\figurename~\thefigure}
+        \renewcommand*{\tableformat}{\tablename~\thetable}
+        \newcounter{none}
+        \def\ltneed{0}
+        \AddToHook{env/longtable/before}{\ifnum\ltneed>0 \Needspace{\ltneed\baselineskip}\gdef\ltneed{0}\fi}
+        \RedeclareSectionCommand[tocnumwidth=1.9em]{chapter}
+        \RedeclareSectionCommand[tocindent=1.9em,tocnumwidth=2.9em]{section}
+        \RedeclareSectionCommand[tocindent=4.8em,tocnumwidth=3.9em]{subsection}
+        \RedeclareSectionCommands[tocpagenumberwidth=2.1em,tocrightindent=3em]{section,subsection}
+        \widowpenalty=10000 \clubpenalty=10000
+        \makeatletter
+        \AtBeginDocument{%
+          \def\@texttop{\setbox\@tempboxa\vbox{\unvcopy\@outputbox}%
+            \ifdim\dimexpr\@colht-\ht\@tempboxa\relax>30pt \global\let\pagebottomglue\vfil\else\global\let\pagebottomglue\relax\fi}%
+          \def\@textbottom{\pagebottomglue}}
+        \makeatother
