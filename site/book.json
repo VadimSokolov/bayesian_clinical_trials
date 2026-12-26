@@ -70,6 +70,8 @@
   "concept_doi": "https://doi.org/10.5281/zenodo.24122875",
   "zenodo": "https://zenodo.org/records/25658693",
   "doi_badge": "https://zenodo.org/badge/DOI/10.5281/zenodo.25658693.svg",
+  "print": "https://www.amazon.com/dp/B0HXTXXCCB",
+  "amazon_badge": "https://vsokolov.org/books/available-at-amazon.png",
   "icon_pdf": "https://vsokolov.org/books/icon-pdf.svg",
   "icon_github": "https://vsokolov.org/books/icon-github.svg",
   "icon_web": "https://vsokolov.org/books/icon-web.svg",
