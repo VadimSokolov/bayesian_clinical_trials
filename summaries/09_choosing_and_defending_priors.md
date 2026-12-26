@@ -1,7 +1,7 @@
 # Chapter 9. Choosing and Defending Priors
 
 <!-- cite:begin -->
-From *Bayesian Clinical Trials* by Alexandra Sokolova, Vadim Sokolov and Nicholas G. Polson (2026), chapter 9. Cite as Sokolova, Sokolov and Polson (2026), *Bayesian Clinical Trials*, edition 1, https://doi.org/10.5281/zenodo.25643988. Book page: https://vsokolov.org/books/bayesian_clinical_trials/. Source: https://github.com/VadimSokolov/bayesian_clinical_trials.
+From *Bayesian Clinical Trials* by Nicholas G. Polson and Vadim Sokolov (2026), chapter 9. Cite as Polson and Sokolov (2026), *Bayesian Clinical Trials*, edition 1, https://doi.org/10.5281/zenodo.25658693. Book page: https://vsokolov.org/books/bayesian_clinical_trials/. Source: https://github.com/VadimSokolov/bayesian_clinical_trials.
 <!-- cite:end -->
 
 A Bayesian protocol has to state a prior and defend it. This chapter explains where a prior can come from, how much it weighs, and how to test whether the conclusion depends on it. Phase 2 estimates are too optimistic because only good results advance: in our simulation, programs that went forward had a phase 2 hazard ratio of 0.71 and a true one of 0.86. A skeptical prior that gives the design effect a 5 percent chance is worth 131 events, a quarter of the 508-event example trial. Priors that look flat may not be. Uniform or Jeffreys priors on two response rates put about half of their probability on a difference of more than 30 points in either direction. The chapter recommends reporting the prior's effective sample size and the weakest prior that would reverse the result. FDA's January 2026 draft asks for a prespecified prior and sensitivity analyses. The cases are belimumab in children, REMAP-CAP, the heparin trials, EOLIA and BNT162b2.

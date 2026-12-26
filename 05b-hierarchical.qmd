@@ -37,7 +37,7 @@ $$
 y_j \mid \theta_j \sim N(\theta_j, s_j^2), \qquad \theta_j \mid \mu, \tau \sim N(\mu, \tau^2).
 $$ {#eq-hier-model}
 
-The first part is the usual statement that an estimate is its true value plus noise. The second part says how far apart the true values are likely to be. Fix $\mu$ and $\tau$ for a moment. Then Bayes' rule (@sec-bayes) gives the estimate of $\theta_j$ as a weighted average of the group's own data and the common mean,
+The first part says that an estimate is its true value plus noise. We treat the standard errors as known and the estimates as independent given the true effects. Comparisons that share a control arm are correlated and need a sampling model that allows for it. The second part says how far apart the true effects are likely to be, with the effects independent given $\mu$ and $\tau$. Fix $\mu$ and $\tau$ for a moment. Then Bayes' rule (@sec-bayes) gives the estimate of $\theta_j$ as a weighted average of the group's own data and the common mean,
 
 $$
 \mathbb{E}[\theta_j \mid y_j] = w_j\, y_j + (1 - w_j)\, \mu, \qquad w_j = \frac{1/s_j^2}{1/s_j^2 + 1/\tau^2} = \frac{\tau^2}{\tau^2 + s_j^2}.
@@ -61,7 +61,7 @@ ggplot(d5, aes(group)) + geom_hline(aes(yintercept = mu), linetype = 2, colour =
   facet_wrap(~regime) + labs(x = "group", y = "effect") + theme_minimal()
 ```
 
-A group with noisy data (large $s_j$) gets a small weight $w_j$, and its estimate moves a long way. A group with a tiny standard error barely moves. @fig-hier-weight shows the weight as a function of $\tau$ for three standard errors.
+At a fixed $\tau$, a group with noisy data (large $s_j$) gets a small weight $w_j$, and its estimate moves a large fraction of the way toward the common mean. A group with a standard error small compared with $\tau$ barely moves. @fig-hier-weight shows the weight as a function of $\tau$ for three standard errors.
 
 ```{r}
 #| label: fig-hier-weight
@@ -91,7 +91,7 @@ bb$early <- bb$hits / 45
 knitr::kable(transform(bb, early = round(early, 3)), col.names = c("Player", "Hits in 45 at-bats", "Rest of season", "Early average"), align = "lrrr")
 ```
 
-A batting average is a proportion, so we approximate every player's standard error by $\sqrt{\bar y(1-\bar y)/45}$, where $\bar y$ is the grand mean of the early averages. We treat the 18 early averages as normal with that common standard error. The observed variance is the true variance $\tau^2$ plus the noise variance $s^2$, so we estimate $\hat\tau^2 = \max(0, \operatorname{var}(y) - s^2)$ and take the shrinkage weight from @eq-hier-weight. Efron and Morris used the James-Stein estimator on an arcsine scale, which gives similar numbers. We keep the raw scale so that the algebra above applies without change.
+A batting average is a proportion, so we approximate every player's standard error by $\sqrt{\bar y(1-\bar y)/45}$, where $\bar y$ is the grand mean of the early averages. We treat the 18 early averages as normal with that common standard error. The observed variance is the true variance $\tau^2$ plus the noise variance $s^2$, so we estimate $\hat\tau^2 = \max(0, \operatorname{var}(y) - s^2)$ and take the shrinkage weight from @eq-hier-weight. Efron and Morris used the James-Stein estimator on an arcsine scale, which shrinks somewhat less than our estimate but predicts about as well. We keep the raw scale so that the algebra above applies without change.
 
 ```{r}
 #| label: baseball-fit
@@ -115,7 +115,7 @@ ggplot(bb, aes(y = player)) + geom_vline(xintercept = gm, linetype = 2, colour =
   labs(x = "batting average", y = NULL) + theme_minimal()
 ```
 
-The squared prediction error summed over the 18 players is `r round(sse[["raw"]], 3)` for the raw early averages and `r round(sse[["shrunk"]], 3)` for the shrunken ones, a reduction of `r round(100 * (1 - sse[["shrunk"]] / sse[["raw"]]))` percent. The shrunken estimate is closer to the rest-of-season average for `r better` of 18 players. Using the grand mean for everyone gives `r round(sse[["grand_mean"]], 3)`, nearly as good as the shrunken estimates, so these 18 players differ little in true ability compared with the noise in 45 at-bats. An extreme early average is partly luck, and the luck does not carry over to the rest of the season.
+The squared prediction error summed over the 18 players is `r round(sse[["raw"]], 3)` for the raw early averages and `r round(sse[["shrunk"]], 3)` for the shrunken ones, a reduction of `r round(100 * (1 - sse[["shrunk"]] / sse[["raw"]]))` percent. The shrunken estimate is closer to the rest-of-season average for `r better` of 18 players. Using the grand mean for everyone gives `r round(sse[["grand_mean"]], 3)`, nearly as good as the shrunken estimates, which suggests that these 18 players differ little in true ability compared with the noise in 45 at-bats. An extreme early average is partly luck, and the luck does not carry over to the rest of the season.
 
 ## Eight schools: tracing the effect of tau {#sec-hier-schools}
 
@@ -131,12 +131,12 @@ ggplot(tr8, aes(tau, mean, colour = school, linetype = school)) + geom_line(line
   scale_colour_manual(values = colorRampPalette(RColorBrewer::brewer.pal(8, "Dark2"))(8), name = "school") +
   geom_text(data = data.frame(tau = 30, school = factor(1:8), mean = y8), aes(label = school), hjust = c(-0.6, -0.6, -0.6, -2.2, -0.6, -0.6, -0.6, -0.6), show.legend = FALSE) +
   scale_x_continuous(expand = expansion(mult = c(0.02, 0.11))) +
-  labs(x = expression(tau ~ "(points)"), y = "posterior mean effect (points)") + theme_minimal()
+  labs(x = expression(tau ~ "(points)"), y = "posterior mean effect (points)") + theme_minimal() + theme(legend.position = "none")
 ```
 
 The left edge of @fig-hier-schools-trace is complete pooling: every school gets the average of the eight estimates weighted by their precisions, `r round(pool(y8, s8, 1e-6)$mu, 1)` points. The right edge, at $\tau = 30$, is close to no pooling, with school 1 at `r round(tr8$mean[tr8$tau == 30 & tr8$school == 1], 1)` points, still slightly shrunk from its 28. At a fixed positive $\tau$, schools 8 and 3 are pulled the largest fraction of the way toward the common mean because their standard errors are largest. Because shrinkage differs by school, the order of the posterior means can change along the way.
 
-The figure does not say which value of $\tau$ is right, but the data carry some information about it: large differences between estimates, compared with their standard errors, favor a large $\tau$. We measure this by the marginal likelihood of $\tau$, the probability of the observed estimates after averaging over every $\theta_j$ and $\mu$. Multiplying it by a prior for $\tau$ gives a posterior. The one in @fig-hier-schools-tau was computed on a grid with a flat prior on $\mu$ and a half-Cauchy prior on $\tau$ (a prior on positive numbers with a heavy right tail, scale 5 points).
+The figure does not say which value of $\tau$ is right, but the data carry some information about it: large differences between estimates, compared with their standard errors, favor a large $\tau$. We measure this by the marginal likelihood of $\tau$, the probability of the observed estimates averaged over the school effects $\theta_j$ and over $\mu$, with a flat prior on $\mu$. Multiplying it by the prior density of $\tau$ and normalizing gives the posterior. For @fig-hier-schools-tau we computed it on a grid with a half-Cauchy prior on $\tau$ (a prior on positive numbers with a heavy right tail, scale 5 points).
 
 ```{r}
 #| label: fig-hier-schools-tau
@@ -144,8 +144,9 @@ The figure does not say which value of $\tau$ is right, but the data carry some 
 #| fig-height: 3.2
 gr <- seq(0, 40, length.out = 801); dl <- gr[2] - gr[1]
 pt8 <- tau_post(y8, s8, gr)
-cdf8 <- cumsum(pt8) * dl
-q8 <- sapply(c(0.5, 0.9), function(p) gr[which(cdf8 >= p)[1]])
+cdf8 <- c(0, cumsum((head(pt8, -1) + tail(pt8, -1)) * dl / 2))
+cdf8 <- cdf8 / tail(cdf8, 1)
+q8 <- approx(cdf8, gr, xout = c(0.5, 0.9))$y
 prior8 <- 2 * dcauchy(gr, 0, 5)
 ggplot() + geom_line(aes(gr, pt8, linetype = "posterior"), linewidth = 1, colour = "#1B9E77") +
   geom_line(aes(gr, prior8, linetype = "prior"), colour = "grey40") + scale_linetype_manual(values = c(posterior = 1, prior = 2), name = NULL) +
@@ -157,7 +158,7 @@ The posterior of $\tau$ has median `r round(q8[1], 1)` and 90th percentile `r ro
 
 ## The ulcer trial: four arms, one tau {#sec-hier-ulcer}
 
-Novick and Grizzle [-@novick1965] analyzed interim data from the trial of four operations for duodenal ulcer introduced in @sec-bayes. The procedures range from drainage and vagotomy without resection to removal of 75 percent of the stomach. The endpoint used here is dumping syndrome, an adverse effect more common after the larger resections. The counts of Grizzle, Starmer and Koch [-@grizzle1969categorical] are in @tbl-bayes-ulcer. The effect for each arm is the log odds of dumping, with standard error $\sqrt{1/r + 1/(n - r)}$ for $r$ cases of dumping among $n$ patients.
+Novick and Grizzle [-@novick1965] analyzed interim data from the trial of four operations for duodenal ulcer introduced in @sec-bayes. The procedures range from drainage and vagotomy without resection to removal of 75 percent of the stomach. The endpoint used here is dumping syndrome, an adverse effect more common after the larger resections. The counts of Grizzle, Starmer and Koch [-@grizzle1969categorical] are in @tbl-bayes-ulcer. The effect for each arm is the observed log odds of dumping, $\log(r/(n - r))$, with large-sample standard error $\sqrt{1/r + 1/(n - r)}$ for $r$ cases of dumping among $n$ patients.
 
 @fig-hier-ulcer shows what pooling does to the four arms. As a benchmark, the model here deliberately omits the known ordering of the procedures. A primary model should include the extent of resection, with exchangeable residual arm effects if justified.
 
@@ -179,9 +180,9 @@ The marginal-likelihood estimate of $\tau$ is `r round(fu$tau, 3)`. This calcula
 
 ## Basket trials: borrowing across tumor types {#sec-hier-basket}
 
-A basket trial tests one therapy in several tumor types or biomarker-defined subgroups that share a molecular target. Each basket is small, and the question is which baskets respond. The hierarchical model puts the baskets' response rates on the log odds scale, $\operatorname{logit}(p_k) = \theta_k \sim N(\mu, \tau^2)$, and gives $\mu$ and $\tau$ priors. The calculations below use $\mu \sim N(0, 2^2)$ and $\tau \sim \text{half-normal}(1)$. Responses in one basket inform the others through the shared $\mu$ and $\tau$. The weights in @eq-hier-weight give a normal approximation to this pooling. The package function `borrow_basket_posterior()` computes the posterior mean response rate of each basket by numerical integration over $\mu$ and $\tau$.
+A basket trial tests one therapy in several tumor types or biomarker-defined subgroups that share a molecular target. Each basket is small, and the question is which baskets respond. The number of responders in basket $k$ is binomial with response rate $p_k$, and the hierarchical model puts the rates on the log odds scale, $\operatorname{logit}(p_k) = \theta_k \sim N(\mu, \tau^2)$, and gives $\mu$ and $\tau$ priors. The calculations below use $\mu \sim N(0, 2^2)$ and $\tau \sim \text{half-normal}(1)$. Responses in one basket inform the others through the shared $\mu$ and $\tau$. The weights in @eq-hier-weight give a normal approximation to this pooling. The package function `borrow_basket_posterior()` computes the posterior mean response rate of each basket by numerical integration over $\mu$ and $\tau$.
 
-@fig-hier-basket compares two scenarios with ten baskets of 30 patients each. In the first scenario nine baskets have 12 responders (40%) and one has 3 (10%). In the second all ten have 12.
+@fig-hier-basket compares two scenarios with ten baskets of 30 patients each. In the first scenario all ten baskets have 12 responders (40%). In the second nine have 12 and basket 10 has 3 (10%).
 
 ```{r}
 #| label: fig-hier-basket
@@ -197,13 +198,13 @@ ggplot(dbk, aes(basket, pm, colour = scenario, shape = scenario)) + geom_point(s
   scale_colour_brewer(palette = "Dark2", name = NULL) + labs(x = "basket", y = "posterior mean response rate (%)", shape = NULL) + theme_minimal()
 ```
 
-When all ten baskets agree, the model estimates a small $\tau$ (posterior mean about `r round(b$tau_mean, 1)` on the log odds scale), and every basket's posterior mean stays at about `r round(100 * b$means[1])`%, the observed rate. When one basket is an outlier, the posterior mean of $\tau$ is about `r round(a$tau_mean, 1)`. The nine typical baskets are pulled down from 40% to about `r round(100 * a$means[1])`%, and the outlier is pulled up from 10% to about `r round(100 * a$means[10])`%. The outlier moves a lot because it has only 30 patients and, given nine similar baskets, a rate of 10% is probably a low draw under the model. If basket 10 really is a non-responding tumor type, the model has overstated its response rate. @sec-borrowing-basket gives the design and regulatory points, and @sec-platform returns to the master-protocol setting.
+When all ten baskets agree, the model estimates a small $\tau$ (posterior mean about `r round(b$tau_mean, 1)` on the log odds scale), and every basket's posterior mean stays at about `r round(100 * b$means[1])`%, the observed rate. When one basket is an outlier, the posterior mean of $\tau$ is about `r round(a$tau_mean, 1)`. The nine typical baskets are pulled down from 40% to about `r round(100 * a$means[1])`%, and the outlier is pulled up from 10% to about `r round(100 * a$means[10])`%. The outlier moves a lot because 3 responders give an imprecise estimate of its log odds, and given nine similar baskets, a rate of 10% is probably a low draw under the model. If basket 10 really is a non-responding tumor type, the model has overstated its response rate. @sec-borrowing-basket gives the design and regulatory points, and @sec-platform returns to the master-protocol setting.
 
 ## Exchangeability: when pooling is justified {#sec-hier-exchangeability}
 
-The model in @eq-hier-model treats the groups as **exchangeable**: before seeing any data, nothing distinguishes one group from another. If someone hid the labels and shuffled the groups, the analyst's beliefs about the effects would be unchanged. The true effects are then like draws from one population, which is why the other groups' data are relevant to any one group.
+The model in @eq-hier-model treats the true group effects as **exchangeable**: before seeing any data, nothing distinguishes one group's effect from another's. If someone hid the labels and shuffled the groups, the analyst's beliefs about the effects would be unchanged. The true effects are then like draws from one population, which is why the other groups' data are relevant to any one group.
 
-Exchangeability fails when the analyst knows something that sets groups apart. A biomarker may be a known effect modifier, so that the treatment effect differs between patients with and without it. Doses are ordered, and a higher dose is often expected to have a larger effect. Children may metabolize the drug differently, or one group may have been enrolled by a different protocol at a different time. A hierarchical model that ignores such structure biases the estimates of the unusual groups toward the rest. The remedy is to model the known difference, for example by a regression on dose or biomarker with exchangeable residuals, or to split the groups into sets that are exchangeable within the set.
+Exchangeability fails when the analyst knows something that makes one group's effect expected to differ from another's. A biomarker may be a known effect modifier, so that the treatment effect differs between patients with and without it. Doses are ordered, and a higher dose is often expected to have a larger effect. Children may metabolize the drug differently, or one group may have been enrolled by a different protocol at a different time. A hierarchical model that ignores such structure biases the estimates of the unusual groups toward the rest. The remedy is to model the known difference, for example by a regression on dose or biomarker with exchangeable residuals, or to split the groups into sets that are exchangeable within the set.
 
 The model can also fail without the analyst knowing it. If one group differs from the others for an unknown reason, its estimate is still pulled toward them.
 
@@ -234,9 +235,9 @@ sd4 <- sqrt(sum(gr2^2 * dfg$dens[dfg$K == 4]) * dl2 - (sum(gr2 * dfg$dens[dfg$K 
 sd32 <- sqrt(sum(gr2^2 * dfg$dens[dfg$K == 32]) * dl2 - (sum(gr2 * dfg$dens[dfg$K == 32]) * dl2)^2)
 ```
 
-With 4 groups the standard deviation of the averaged posterior density of $\tau$ (on this grid, which stops at 8) is `r sprintf("%.2f", sd4)`, against `r sprintf("%.2f", sd32)` with 32 groups. With few groups the estimates of the group effects therefore depend heavily on the prior for $\tau$, and the analysis should be repeated under other priors, as in @sec-priors. A prior that favors very small $\tau$ pools aggressively, and one that allows large $\tau$ lets groups stand alone.
+With 4 groups the standard deviation of the averaged posterior density of $\tau$ (on this grid, which stops at 8) is `r sprintf("%.2f", sd4)`, against `r sprintf("%.2f", sd32)` with 32 groups. These standard deviations reflect both uncertainty about $\tau$ within each data set and variation in its posterior mean across data sets. With few groups the prior for $\tau$ can strongly influence the group estimates. To see how much, compare the estimates for the same data under different priors, as in @sec-priors. Pooling for group $j$ is strong when the posterior concentrates on values of $\tau$ much smaller than $s_j$ and weak when it concentrates on values much larger than $s_j$.
 
-Pooling can make a group that does not respond look as if it does. To see how often, take eight groups with standard error 1. Group 1 has a true effect of 3 and groups 2 to 8 have true effect 0. A group is declared positive if its posterior probability of a positive effect exceeds 0.975. @fig-hier-fp shows the false positive rate among the seven null groups for several fixed $\tau$.
+Pooling can make a group that does not respond look as if it does. To see how often, simulate eight independent normal estimates with standard error 1. Group 1 has a true effect of 3 and groups 2 to 8 have true effect 0. Analyze each data set with a flat prior on $\mu$ and a fixed $\tau$. Write $w=\tau^2/(1+\tau^2)$ and let $\bar y$ be the average of the eight estimates. The posterior for group $j$ is normal with mean $w y_j+(1-w)\bar y$ and variance $w+(1-w)/8$. The second term in the variance accounts for uncertainty in $\mu$. A group is declared positive if its posterior probability of a positive effect exceeds 0.975. @fig-hier-fp shows the average fraction of the seven null groups declared positive, for several fixed values of $\tau$.
 
 ```{r}
 #| label: fig-hier-fp
@@ -249,11 +250,11 @@ fp <- sapply(tgf, function(t) {
   mean(apply(Y, 1, function(y) { p <- pool(y, rep(1, K), t); any_fp <- pnorm(p$mean / p$sd)[-1] > 0.975; mean(any_fp) }))
 })
 ggplot(data.frame(tau = tgf, fp = 100 * fp), aes(tau, fp)) + geom_hline(yintercept = 2.5, linetype = 2, colour = "grey50") +
-  geom_line(colour = "#1B9E77", linewidth = 1) + geom_point(colour = "#1B9E77") + scale_x_log10() +
+  geom_point(colour = "#1B9E77", size = 2.5) + scale_x_log10() +
   labs(x = expression("fixed" ~ tau ~ "(log scale)"), y = "false positive rate for null groups (%)") + theme_minimal()
 ```
 
-With $\tau = `r tgf[1]`$ (nearly complete pooling) the simulated false positive rate for a null group is `r round(100 * fp[1], 1)` percent, because group 1 drags the common mean up and the null groups follow it. At $\tau = `r tgf[4]`$ it is `r round(100 * fp[4], 1)` percent, and at $\tau = `r tgf[7]`$ it is `r round(100 * fp[7], 1)` percent, equal to the no-pooling rate of 2.5 percent up to simulation error. When groups really are exchangeable, pooling gains precision. When one differs, pooling with a small $\tau$ can make false positives for the others more frequent.
+With $\tau = `r tgf[1]`$ (nearly complete pooling) the simulated false positive rate for a null group is `r round(100 * fp[1], 1)` percent, because group 1 drags the common mean up and the null groups follow it. At $\tau = `r tgf[4]`$ it is `r round(100 * fp[4], 1)` percent, and at $\tau = `r tgf[7]`$ it is `r round(100 * fp[7], 1)` percent, close to the no-pooling rate of 2.5 percent. When groups really are exchangeable, pooling gains precision. When one differs, pooling with a small $\tau$ can make false positives for the others more frequent.
 
 A reviewer of a hierarchical design will ask whether the model was prespecified, including the prior on $\tau$ or its fixed value. The reviewer will also want to see how the conclusions change as $\tau$ runs over a range, as in @fig-hier-schools-trace, and the simulated false positive rates when one group differs from the others, as in @fig-hier-fp.
 
@@ -262,8 +263,8 @@ A reviewer of a hierarchical design will ask whether the model was prespecified,
 - The between-group standard deviation $\tau$ controls pooling. With $\tau$ near 0 all groups share one estimate, with $\tau$ very large each group stands alone, and in between each is pulled toward the overall mean.
 - In the normal model with $\tau$ held fixed, the weight on a group's own data is the precision of those data divided by the sum of that precision and $1/\tau^2$. With a binomial likelihood or an estimated $\tau$ the weights are approximate. Small or noisy groups are pulled more than large, precise ones.
 - Shrinkage improves prediction when true differences are small relative to noise (the batting averages). It is the same algebra as a skeptical prior with standard deviation $\tau$.
-- Exchangeability means that nothing known distinguishes the groups before the data. Known effect modifiers, ordered doses and different populations break it, and should be modeled.
-- $\tau$ can be estimated, fixed by the protocol, or calibrated by simulation. With few groups the answer depends heavily on its prior, so report sensitivity over a range of $\tau$.
+- Exchangeability means that nothing known before the data distinguishes one group's true effect from another's. Groups may still differ in size and standard error. Known effect modifiers, ordered doses and different populations break it, and should be modeled.
+- $\tau$ can be estimated, fixed by the protocol, or calibrated by simulation. With few groups, report how much the group estimates change under alternative priors or fixed values of $\tau$.
 - Pooling can inflate false positive rates under heterogeneous effects. Simulate scenarios in which one group differs from the rest, and report the false positive rate of the other groups.
 
 ::: {.callout-note title="Discussion questions"}

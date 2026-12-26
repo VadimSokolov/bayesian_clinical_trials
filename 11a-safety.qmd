@@ -46,7 +46,7 @@ The regulation below states what a sponsor must report. The guidances recommend 
 
 ## Rofecoxib: a cumulative signal {#sec-safety-rofecoxib}
 
-Rofecoxib, sold as Vioxx, was a selective inhibitor of cyclooxygenase 2 approved in 1999 for arthritis and pain. It was designed to relieve pain with less gastrointestinal bleeding than traditional nonsteroidal anti-inflammatory drugs (NSAIDs), and it was prescribed to tens of millions of patients [@juni2004rofecoxib]. The VIGOR trial randomized 8,076 patients with rheumatoid arthritis to rofecoxib 50 mg daily or naproxen 500 mg twice daily. Confirmed upper gastrointestinal events were fewer on rofecoxib (2.1 against 4.5 per 100 patient-years), but myocardial infarction was reported in 0.4 percent of the rofecoxib patients and 0.1 percent of the naproxen patients, roughly a fourfold difference [@bombardier2000vigor]. At the time the difference was attributed to a protective effect of naproxen, not to harm from rofecoxib.
+Rofecoxib, sold as Vioxx, was a selective inhibitor of cyclooxygenase 2 approved in 1999 for arthritis and pain. It was designed to relieve pain with less gastrointestinal bleeding than traditional nonsteroidal anti-inflammatory drugs (NSAIDs), and it was prescribed to tens of millions of patients [@juni2004rofecoxib]. The VIGOR trial randomized 8,076 patients with rheumatoid arthritis to rofecoxib 50 mg daily or naproxen 500 mg twice daily. Confirmed upper gastrointestinal events were fewer on rofecoxib (2.1 against 4.5 per 100 patient-years), but myocardial infarction was reported in 0.4 percent of the rofecoxib patients and 0.1 percent of the naproxen patients, a relative risk of 0.2 for naproxen against rofecoxib [@bombardier2000vigor]. At the time the difference was attributed to a protective effect of naproxen, not to harm from rofecoxib.
 
 The placebo-controlled APPROVe trial enrolled 2,586 patients with a history of colorectal adenoma. Confirmed thrombotic events occurred in 46 of 1,287 rofecoxib patients (1.50 per 100 patient-years) and 26 of 1,299 on placebo (0.78 per 100 patient-years), a rate ratio of 1.92 (95% CI 1.19 to 3.11) [@bresalier2005approve]. After these results Merck withdrew the drug on 30 September 2004. In 2005 the journal that had published VIGOR issued an editorial expression of concern about cardiovascular events that had not been reported in the paper [@curfman2005expression].
 
@@ -58,11 +58,11 @@ By the end of 2000, then, the pooled estimate was statistically significant: its
 
 ### What a Bayesian reading adds
 
-From the end-2000 pool, $\log \widehat{RR} = 0.833$ with standard error $0.323$. Treat this as a normal likelihood for the log relative risk and take a normal prior centered at no effect. A flat prior gives the published estimate. A skeptical prior with standard deviation $s_0$ on the log scale represents a reviewer who doubts that the drug changes the risk by much in either direction: with $s_0 = 0.3$ a relative risk above 1.5 has prior probability about 9 percent, and with $s_0 = 0.2$ about 2 percent.
+From the end-2000 pool, $\log \widehat{RR} = 0.833$ with standard error $0.323$. Treat this as a normal likelihood for the log relative risk and take a normal prior centered at no effect. A flat prior gives the published estimate. A skeptical prior with standard deviation $s_0$ on the log scale represents a reviewer who doubts that the drug changes the risk by much in either direction: with $s_0 = 0.3$ a relative risk above 1.5 has prior probability about `r sprintf("%.0f", 100 * pnorm(log(1.5), sd = s0v[2], lower.tail = FALSE))` percent, and with $s_0 = 0.2$ about `r sprintf("%.0f", 100 * pnorm(log(1.5), sd = s0v[3], lower.tail = FALSE))` percent.
 
 ```{r}
 #| label: tbl-safety-rofe
-#| tbl-colwidths: [14,25,17,17,16,11]
+#| tbl-colwidths: [12,24,16,16,16,16]
 #| tbl-cap: "Posterior median and posterior mean relative risk (RR) of myocardial infarction with rofecoxib from the cumulative trial evidence of Jüni et al. (2004), under a flat prior and two skeptical normal priors on log RR centered at 0 with standard deviation $s_0$. The end-2000 inputs are log RR 0.833 and standard error 0.323; the end-2001 standard error, 0.300, is recovered from the published confidence interval."
 tab <- data.frame(Period = rofe$period,
                   Prior = ifelse(rofe$prior == "flat", "Flat", sub("skeptical s0=(.*)", "Skeptical, $s_0 = \\1$", rofe$prior)),
@@ -118,11 +118,11 @@ fa <- data.frame(Rule = c("Posterior probability of harm at least 0.95", "Harm-o
 knitr::kable(fa, digits = 3, col.names = c("Alarm rule", "False alarm probability"))
 ```
 
-The posterior probability rule raises a false alarm for about `r sprintf("%.0f", 100 * bfm$false_alarm[["posterior_prob"]])` percent of drugs with no effect, and the e-value rule for about `r sprintf("%.0f", 100 * fa_half)` percent, well under its bound. When a harm is present, however, the e-value rule needs a larger sample to reach the same alarm. @sec-evalues-surcharge measures the difference, and @sec-evalues-pay discusses when the guarantee is worth it. In safety it often is, because the sponsor does not fix the looking schedule. A posterior probability can rank which signals to investigate first. For a DMC recommendation to stop or restrict, a threshold on the e-value, fixed in the charter, provides a stated error guarantee.
+The posterior probability rule raises a false alarm for about `r sprintf("%.0f", 100 * bfm$false_alarm[["posterior_prob"]])` percent of drugs with no effect, and the e-value rule for about `r sprintf("%.0f", 100 * fa_half)` percent, well under its bound. When a harm is present, however, the e-value rule needs a larger sample than the posterior probability rule before it raises an alarm. @sec-evalues-surcharge measures the difference, and @sec-evalues-pay discusses when the guarantee is worth it. In safety it often is, because the sponsor does not fix the looking schedule. A posterior probability can rank which signals to investigate first. For a DMC recommendation to stop or restrict when the looks are not scheduled, a threshold on the e-value, fixed in the charter, provides a stated error guarantee.
 
 ## Signals in spontaneous reports {#sec-safety-gps}
 
-Most rare adverse effects are first noticed in spontaneous reports, not in trials. The FDA Adverse Event Reporting System (FAERS) and the WHO's VigiBase together hold tens of millions of reports, which clinicians and patients submit voluntarily and manufacturers are required to submit. The data are a large sparse table of counts $n_{ij}$ of reports that mention drug $i$ and event $j$, with an expected count $E_{ij}$ computed from the margins under independence. Many events are never reported, and the reports do not say how many patients took the drug, so the table cannot give incidence. It can show disproportionality, that is, which pairs are reported more often than the margins predict [@fda_reporting_forms].
+Most rare adverse effects are first noticed in spontaneous reports, not in trials. The FDA Adverse Event Reporting System (FAERS) and the WHO's VigiBase together hold tens of millions of reports, which clinicians and patients submit voluntarily and manufacturers are required to submit [@fda_reporting_forms]. The data are a large sparse table of counts $n_{ij}$ of reports that mention drug $i$ and event $j$, with an expected count $E_{ij}$ computed from the margins under independence. Many events are never reported, and the reports do not say how many patients took the drug, so the table cannot give incidence. It can show disproportionality, that is, which pairs are reported more often than the margins predict.
 
 ### The traditional measure
 
@@ -138,16 +138,16 @@ $$ {#eq-safety-gps}
 
 whose five parameters are estimated from the whole table by maximum marginal likelihood. The marginal distribution of $n$ given $E$ under each component is negative binomial, and the posterior of $\lambda$ is again a two-component gamma mixture: component $k$ becomes $\mathrm{Gamma}(\alpha_k + n, \beta_k + E)$, with weights proportional to the prior weight times the negative binomial likelihood. Signals are ranked by the empirical Bayes geometric mean, $\mathrm{EBGM} = \exp(\mathbb{E}[\log \lambda \mid n])$, and screened on EB05, the fifth percentile of the posterior distribution of $\lambda$. The other main Bayesian disproportionality tool is the information component of the Bayesian confidence propagation neural network, which underlies the WHO's VigiBase screening [@bate1998bayesian]. Madigan and colleagues [@madigan2011bayesian] and Zorych and colleagues [@zorych2013disproportionality] extend Bayesian pharmacovigilance to longitudinal databases.
 
-@tbl-safety-gps applies the shrinker with illustrative hyperparameters $P = 1/3$, $(\alpha_1, \beta_1) = (0.2, 0.1)$ and $(\alpha_2, \beta_2) = (2, 4)$. The first component has mean 2 and large variance and represents genuine associations. The second has mean 0.5 and represents background. In a real analysis the hyperparameters should be fitted to the whole table, which `safety_gps_fit()` does by maximizing the marginal likelihood.
+@tbl-safety-gps applies the shrinker with illustrative hyperparameters $P = 1/3$, $(\alpha_1, \beta_1) = (0.2, 0.1)$ and $(\alpha_2, \beta_2) = (2, 4)$, each gamma given by its shape and rate. The first component has mean 2 and large variance and represents genuine associations. The second has mean 0.5 and represents background. In a real analysis the hyperparameters should be fitted to the whole table, which `safety_gps_fit()` does by maximizing the marginal likelihood.
 
 ```{r}
 #| label: tbl-safety-gps
-#| tbl-cap: "Gamma-Poisson shrinkage of disproportionality ratios with illustrative hyperparameters (P = 1/3, first component Gamma(0.2, 0.1), second Gamma(2, 4)). Weight is the posterior probability of the signal component; EBGM is the empirical Bayes geometric mean; EB05 is the posterior fifth percentile."
+#| tbl-cap: "Gamma-Poisson shrinkage of disproportionality ratios for five hypothetical drug-event pairs, with illustrative hyperparameters (P = 1/3, first component Gamma(0.2, 0.1), second Gamma(2, 4)). Weight is the posterior probability of the signal component; EBGM is the empirical Bayes geometric mean; EB05 is the posterior fifth percentile."
 g <- safety_gps(n = c(1, 3, 12, 40, 2), E = c(0.05, 0.5, 3, 10, 2))
 knitr::kable(g, digits = c(0, 2, 1, 3, 2, 2), col.names = c("$n$", "$E$", "$n/E$", "Weight on signal component", "EBGM", "EB05"))
 ```
 
-The single report with a raw ratio of twenty is shrunk to an EBGM of `r sprintf("%.1f", g$ebgm[1])`, and its EB05 of `r sprintf("%.2f", g$eb05[1])` is well below one, so it is not a signal. Two pairs have the same raw ratio of four, but the one with 40 reports has an EB05 of `r sprintf("%.1f", g$eb05[4])` and the one with 12 an EB05 of `r sprintf("%.1f", g$eb05[3])`. A screening rule such as EB05 above 2 flags these two pairs and nothing else. The same kind of shrinkage is applied to subgroup estimates in @sec-reanalyses. Within a single trial, Berry and Berry use a hierarchical model that borrows strength across adverse event categories to deal with the same multiplicity [@berry2004accounting].
+The single report with a raw ratio of twenty is shrunk to an EBGM of `r sprintf("%.1f", g$ebgm[1])`, and its EB05 of `r sprintf("%.2f", g$eb05[1])` is well below one, so it is not a signal. Two pairs have the same raw ratio of four, but the one with 40 reports has an EB05 of `r sprintf("%.1f", g$eb05[4])` and the one with 12 an EB05 of `r sprintf("%.1f", g$eb05[3])`. A screening rule such as EB05 above 2 flags these two pairs and nothing else. The same kind of shrinkage is applied to subgroup estimates in @sec-reanalyses-recovery. Within a single trial, Berry and Berry use a hierarchical model that borrows strength across adverse event categories to deal with the same multiplicity [@berry2004accounting].
 
 A high EB05 is a hypothesis for clinical and pharmacoepidemiologic assessment, not evidence of causation. Publicity, the indication and the type of reporter all influence what is reported. Shrinkage protects against noise in rare cells, but neither it nor the expected count can correct for a cause of reporting that is not in the margins.
 
@@ -157,11 +157,11 @@ The rofecoxib analysis is retrospective and the shrinker works on marketed drugs
 
 ### The traditional counterpart
 
-A traditional design applies a repeated exact binomial test of $H_0: q \le \bar q$ after every five patients, up to 40, where $q$ is the true toxicity rate and $\bar q = 0.2$ is the acceptable one. A Pocock-type version uses the same nominal level $a$ at every look: pause at look $n$ if $\Pr(X_n \ge x \mid \bar q) \le a$, where $X_n$ is the number of toxicities among the first $n$ patients and $x$ the number observed [@pocock1977 gives the normal-theory version for efficacy]. The nominal level is chosen so that the probability of ever stopping at $q = \bar q$ does not exceed a stated overall level. We calibrate it in two ways below, once to match the Bayesian rule's overall stopping probability at $q = \bar q$ and once to 0.05.
+A traditional design applies a repeated exact binomial test of $H_0: q \le \bar q$ after every five patients, up to 40, where $q$ is the true toxicity rate and $\bar q = 0.2$ is the acceptable one. A Pocock-type version [@ivanova2005continuous] uses the same nominal level $a$ at every look: pause at look $n$ if $\Pr(X_n \ge x \mid \bar q) \le a$, where $X_n$ is the number of patients among the first $n$ who have at least one protocol-defined toxicity and $x$ the number observed [@pocock1977 gives the normal-theory version for efficacy]. The nominal level is chosen so that the probability of ever stopping at $q = \bar q$ does not exceed a stated overall level. We calibrate it in two ways below, once to match the Bayesian rule's overall stopping probability at $q = \bar q$ and once to 0.05.
 
 ### The Bayesian rule
 
-Bayesian monitoring of toxicity in single-arm trials goes back to Thall, Simon and Estey [@thall1995sequential; @thall1996new], and @ivanova2005continuous treat continuous toxicity monitoring in phase 2 trials. The rule below is a simple member of that family. Let the toxicity rate $q$ in the single-arm study have a Beta($a_0$, $b_0$) prior, with $a_0 = 0.5$ and $b_0 = 2.5$. The prior mean is 1/6, below the acceptable rate, and the prior carries the weight of three patients. After $x$ toxicities in $n$ patients the posterior is Beta($a_0 + x$, $b_0 + n - x$). The Bayesian rule uses the same looks, after every five patients, and pauses if
+Bayesian monitoring of toxicity in single-arm trials goes back to Thall, Simon and Estey [@thall1995sequential; @thall1996new]. The rule below is a simple member of that family. Let the toxicity rate $q$ in the single-arm study have a Beta($a_0$, $b_0$) prior, with $a_0 = 0.5$ and $b_0 = 2.5$. The prior mean is 1/6, below the acceptable rate, and the prior carries the weight of three patients. For both rules we assume that the outcomes of all $n$ treated patients are known at each look and that no further patients are treated until the decision is made. If $x$ of the $n$ patients have had a toxicity, the posterior is Beta($a_0 + x$, $b_0 + n - x$). The Bayesian rule uses the same looks, after every five patients, and pauses if
 
 $$
 \Pr(q > \bar q \mid x, n) > \kappa, \qquad \kappa = 0.75.
@@ -184,7 +184,7 @@ Both rules are fully described by their boundaries, so their operating character
 
 ```{r}
 #| label: tbl-safety-oc
-#| tbl-cap: "Exact operating characteristics of the two toxicity monitoring rules in the previous table: probability of pausing at some look before or at the 40th patient (P(stop)), and expected number of patients treated up to the first pause or the end of the trial ($E[n]$), by true toxicity rate."
+#| tbl-cap: "Exact operating characteristics of the two toxicity monitoring rules of @tbl-safety-bnd: probability of pausing at some look before or at the 40th patient (P(stop)), and expected number of patients treated up to the first pause or the end of the trial ($E[n]$), by true toxicity rate."
 oc <- data.frame(p = oc_b$p, ps_b = oc_b$p_stop, en_b = oc_b$expected_n, ps_p = oc_p$p_stop, en_p = oc_p$expected_n)
 knitr::kable(oc, digits = c(2, 3, 1, 3, 1),
              col.names = c("True rate", "Bayesian: P(stop)", "Bayesian: $E[n]$", "Pocock-type: P(stop)", "Pocock-type: $E[n]$"))
@@ -196,11 +196,11 @@ The threshold of a safety rule comes from weighing the exposure of patients to h
 
 ```{r}
 #| label: fig-safety-bnd
-#| fig-cap: "Stopping counts of the Bayesian toxicity rule and the Pocock-type rule (overall stopping probability at most 0.05 at $q = 0.2$) against patients treated. A trial pauses when the cumulative number of toxicities reaches the count."
+#| fig-cap: "Stopping counts of the Bayesian toxicity rule and the Pocock-type rule (overall stopping probability at most 0.05 at $q = 0.2$) against patients treated. Each rule is checked only at the looks, after every five patients: a trial pauses when the cumulative number of patients with a toxicity is at least the plotted count. The steps between looks only connect the points."
 #| fig-height: 3.5
 d <- rbind(data.frame(n = bnd$n, x = bnd$stop_at, Rule = "Bayesian (kappa = 0.75)"),
            data.frame(n = poc05$boundary$n, x = poc05$boundary$stop_at, Rule = "Pocock-type (overall 0.05)"))
-ggplot(d, aes(n, x, linetype = Rule, shape = Rule)) + geom_step() + geom_point() +
+ggplot(d, aes(n, x, linetype = Rule, shape = Rule)) + geom_step() + geom_point() + scale_x_continuous(breaks = seq(5, 40, 5)) + scale_y_continuous(breaks = seq(2, 14, 2)) +
   labs(x = "Patients treated", y = "Toxicities at which to pause") + theme_minimal() + theme(legend.position = "bottom")
 ```
 
@@ -208,7 +208,7 @@ ggplot(d, aes(n, x, linetype = Rule, shape = Rule)) + geom_step() + geom_point()
 
 A blinded pooled review of the whole trial asks whether the overall event rate is higher than expected, without revealing the arms. @gould2017canary describe Bayesian monitoring of pooled blinded data for potential excess risk, which needs credible external information about adverse event rates in comparable untreated patients. The unblinded DMC review compares the arms, as in @sec-safety-monitor, or watches the toxicity rate of one arm against an acceptable rate, as in @sec-safety-tox.
 
-When many adverse event terms are compared, a hierarchical model such as that of @xia2011hierarchical shrinks the many rare events toward a common distribution before flagging, as the gamma-Poisson shrinker does for spontaneous reports. A false discovery rate flag then limits the expected proportion of false discoveries among the flagged terms. The double FDR of @mehrotra2012flagging does this with adverse events grouped by body system; @sec-mult-fdr defines FDR and illustrates the ordinary Benjamini-Hochberg procedure.
+When many adverse event terms are compared, a hierarchical model such as that of @xia2011hierarchical shrinks the many rare events toward a common distribution before flagging, as the gamma-Poisson shrinker does for spontaneous reports. A false discovery rate flag then limits the expected proportion of false discoveries among the flagged terms. The double FDR, as refined by @mehrotra2012flagging, does this with adverse events grouped by body system; @sec-mult-fdr defines FDR and illustrates the ordinary Benjamini-Hochberg procedure.
 
 Outside the trial, surveillance of marketed products and vaccines is sequential, as in Wald's sequential probability ratio test: a likelihood ratio is recomputed as events accrue and compared with a limit each time. Kulldorff and colleagues [@kulldorff2011maxsprt] proposed a maximized version of that test for drug and vaccine safety surveillance. With a Poisson count $c$ of events against an expected count $\mu_0$ under no excess risk, the statistic is the log likelihood ratio maximized over relative risks above one, $c\log(c/\mu_0) - (c-\mu_0)$ when $c > \mu_0$, and a signal is declared when it crosses a critical value calibrated for the planned surveillance. The e-values of @sec-evalues fix the alternative, or a prior over alternatives, before the data are seen. Here the alternative is the one that maximizes the ratio for the observed data, so the threshold $1/\alpha$ of an e-value does not apply.
 
@@ -228,17 +228,17 @@ The toxicity rule monitors a posterior probability, so it has the properties des
 
 ## Key points {.unnumbered}
 
-- Safety evidence accumulates, and the natural analysis is cumulative. By the end of 2000 the pooled relative risk of myocardial infarction in the rofecoxib trials was about 2.3, and the posterior probability of harm was above 0.91 even under a skeptical prior with standard deviation 0.2 on the log scale.
-- A $p$-value measures how unusual the observed or more extreme data would be under the specified null model. A posterior says how large the effect probably is and how probable a harm of a given size is, which is what a benefit-risk decision uses. The decision itself needs the benefit side, as in the inequality of this chapter.
+- Safety evidence accumulates, and the natural analysis is cumulative. By the end of 2000 the pooled relative risk of myocardial infarction in the rofecoxib trials was about 2.3, and the posterior probability of harm was `r sprintf("%.2f", rofe$pr_rr_gt_1[3])` even under a skeptical prior with standard deviation 0.2 on the log scale.
+- A $p$-value measures how unusual the observed or more extreme data would be under the specified null model. A posterior says how large the effect probably is and how probable a harm of a given size is, which is what a benefit-risk decision uses. The decision itself needs the benefit side, as in @eq-safety-benefitrisk.
 - Under continuous monitoring the posterior probability stays coherent whatever the stopping rule, but a fixed threshold on it does not control the false alarm rate (about `r sprintf("%.2f", bfm$false_alarm[["posterior_prob"]])` over 60 monthly looks at a threshold of 0.95 in the simulation). The false alarm rate of the Bayes factor read as an e-value is controlled by Ville's inequality at any look (about `r sprintf("%.2f", fa_half)` against a bound of 0.05 for the harm-only factor).
 - Empirical Bayes shrinkage, as in the gamma-Poisson shrinker, ranks spontaneous-report signals by the amount of evidence as well as by the size of the ratio. A raw ratio of 4 on 40 reports is a signal, and a raw ratio of 20 on one report is not.
 - A Bayesian toxicity stopping rule is a table of counts. Its operating characteristics are exact (at a true rate of 0.2 it pauses with probability `r sprintf("%.3f", oc_b$p_stop[3])`, and at 0.3 an expected `r sprintf("%.1f", oc_b$expected_n[4])` of the 40 patients are treated before a pause or the end of the trial). At the looks used here it coincides with a repeated test at a constant nominal level, so it belongs to the same family as the Pocock-type rule.
-- No guidance prescribes a statistical stopping rule for safety. 21 CFR 312.32 is a requirement about what to report and when; the DMC and IND safety guidances recommend how to monitor.
+- None of the documents in the regulatory anchor prescribes a statistical stopping rule for safety. 21 CFR 312.32 is a requirement about what to report and when; the DMC and IND safety guidances recommend how to monitor.
 
 ::: {.callout-note title="Discussion questions"}
 1. A sponsor says that the VIGOR excess was explained by naproxen. What data would distinguish that account from harm by rofecoxib, and what Bayes factor would you want to see before accepting it?
 2. A DMC charter fixes a toxicity boundary at 5-patient looks. A serious event occurs between looks. What does the boundary table allow, and what would an e-value boundary have allowed?
-3. A drug-event pair has 3 reports against an expected 0.5, a raw ratio of 6, and an EB05 of 0.72. A clinician says it is a "known" effect. What does the screen say and what does it not say?
+3. A drug-event pair has 3 reports against an expected 0.5, a raw ratio of `r sprintf("%.0f", g$ratio[2])`, and an EB05 of `r sprintf("%.2f", g$eb05[2])`. A clinician says it is a "known" effect. What does the screen say and what does it not say?
 4. The Bayesian toxicity rule pauses a trial whose true toxicity rate is the acceptable 0.2 with probability `r sprintf("%.2f", oc_b$p_stop[3])`. Argue for and against a Pocock-type rule at 0.05 for a first-in-human oncology study and for a trial of a vaccine in healthy volunteers.
 :::
 

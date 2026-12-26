@@ -1,11 +1,11 @@
 # Choosing and Defending Priors {#sec-priors}
 
-@sec-bayes showed how a prior and a likelihood combine into a posterior. This chapter is about choosing the prior for a trial and defending the choice. Priors built from external trials are the subject of @sec-borrowing.
+@sec-bayes showed how a prior and a likelihood combine into a posterior. A trial's prior has to be chosen before the data are seen, and then defended to a regulator. Priors built from external trials are the subject of @sec-borrowing.
 
 ::: {.callout-important title="Regulatory anchor"}
 - FDA draft guidance, *Use of Bayesian Methodology in Clinical Trials of Drug and Biological Products* (draft, January 2026), Sections IV.A, IV.B and V. It states that "It is always critical for Bayesian analyses to have a prespecified prior" and that without calibration "the accuracy of conclusions depends strongly on the choice of prior distribution." It asks sponsors to justify the prior in the protocol, to quantify the influence of the prior through an effective sample size, and to plan sensitivity analyses over alternative reasonable priors. It describes skeptical priors as an option. @fda_bayesian_2026 is a draft and is not binding; it describes current FDA thinking.
 - ICH E20, Adaptive Designs for Clinical Trials (Step 2 draft, June 2025), Section 5.3. Defines the Bayesian approach as one that will "combine a prior probability distribution with current trial data to obtain a posterior probability distribution" and sets expectations for prespecification and for reporting the operating characteristics of the design. @ich_e20 has not reached Step 4.
-- FDA, *Guidance for the Use of Bayesian Statistics in Medical Device Clinical Trials* (final, February 2010). The precedent: a final guidance that has allowed priors built from earlier studies in device submissions for more than fifteen years, on the condition that the prior is agreed with the Agency before the trial and its influence is examined [@fda_bayesian_devices_2010].
+- FDA, *Guidance for the Use of Bayesian Statistics in Medical Device Clinical Trials* (final, February 2010). The precedent: a final guidance that has allowed priors built from earlier studies in device submissions for more than fifteen years, with a recommendation to discuss the prior information with FDA before the trial, seek agreement on the main features of the design and examine the prior's influence [@fda_bayesian_devices_2010].
 - ICH E9 (Step 4, February 1998) recommends finalizing the analysis plan before unblinding. A Bayesian analysis plan includes the prior. See @sec-regulatory for the full map.
 :::
 
@@ -39,7 +39,7 @@ knitr::kable(data.frame(sprintf("%.2f", s), sprintf("%.3f", prob_success(theta_a
 
 Design: HR 0.75, `r d_design` events, $\theta_a$ = `r round(theta_a, 3)`, standard error of the estimate = `r round(se_design, 3)`.
 
-The sponsor of a traditional design has the same uncertainty about the effect, and the conditional power calculation sets it aside. A Bayesian protocol asks the sponsor to state it. A Bayesian design needs an assessment of sensitivity to the prior, and a traditional design needs one of sensitivity to the assumed effect.
+The sponsor of a traditional design has the same uncertainty about the effect, and the power calculation at a single assumed effect sets it aside. A Bayesian protocol asks the sponsor to state it. A Bayesian design needs an assessment of sensitivity to the prior, and a traditional design needs one of sensitivity to the assumed effect.
 
 When the primary analysis is a single test of a prespecified hypothesis in a trial large enough that any reasonable prior is overwhelmed, the traditional design is simple, well understood by reviewers, and sufficient. A Bayesian prior is worth the effort when the trial is small, when external information is available and relevant, when interim decisions must be made on little data, or when several subgroups, arms or doses must be estimated at once.
 
@@ -55,7 +55,7 @@ When data are thin, as in a rare disease or a new mechanism, the sponsor may eli
 
 Experts should be asked about clinically interpretable quantities, such as the underlying response probability in a defined population, which the statistician then maps to model coefficients such as a log odds ratio. If they are asked about future counts, sampling variability has to be separated from uncertainty about the response probability. They should be asked about the tails as well as the middle, because the tails drive the posterior when data disagree. Dissent should be documented, since a single "consensus" can hide a bimodal opinion that a mixture prior would represent better. Chaloner and colleagues elicited priors graphically from clinicians for a real trial [@chaloner1993graphical], and Dallow, Best and Montague argue for formal elicitation as routine in drug development [@dallow2018elicitation].
 
-An exposure-response model or a disease-progression simulator can also produce a distribution of the response at a given dose. Matching moments converts such output into the beta parameters of a conditional means prior [@polson2026simbayes]: if the simulator gives a mean $\hat\mu$ and variance $\hat v$ for the response rate, the matched beta has $a + b = \hat\mu(1 - \hat\mu)/\hat v - 1$. The ICH M15 guideline on model-informed drug development (Step 4, January 2026) sets out principles for assessing the credibility of the model that feeds such a prior.
+An exposure-response model or a disease-progression simulator can also produce a distribution of the response at a given dose. Matching moments converts such output into the beta parameters of a conditional means prior [@polson2026simbayes]: if the simulator gives a mean $\hat\mu$ and variance $\hat v$ for the response rate, the matched beta has $a + b = \hat\mu(1 - \hat\mu)/\hat v - 1$. The ICH M15 guideline on model-informed drug development (Step 4, January 2026) [@ich_m15_2026] sets out principles for assessing the credibility of the model that feeds such a prior.
 
 ### The phase 2 selection problem {#sec-priors-selection}
 
@@ -65,11 +65,12 @@ When a program carries on only if its phase 2 data look good, the phase 2 estima
 #| label: selection-bias
 set.seed(2026); n <- 2e5
 th <- rnorm(n, 0.10, 0.10); est2 <- th + rnorm(n, 0, sqrt(4 / 100)); adv <- est2 > 0.20
+hr2_adv <- exp(-mean(est2[adv])); hrtrue_adv <- exp(-mean(th[adv]))
 ```
 
 About a third of drugs (`r sprintf("%.2f", mean(adv))`) advance. Among them the average phase 2 estimate corresponds to a hazard ratio of `r sprintf("%.2f", exp(-mean(est2[adv])))` while the average true effect corresponds to `r sprintf("%.2f", exp(-mean(th[adv])))`. A prior centered on the phase 2 estimate would be centered on an effect more than twice the size of the truth, on the log scale. This is the Bayesian form of the winner's curse and of regression to the mean. The FDA draft also warns that reanalyzing completed studies to align estimands "risks overfitting to observed random highs" (Section VI).
 
-The sponsor can discount the phase 2 information, by a factor or by inflating its variance, so that it counts for fewer patients than the trial enrolled. It can center the prior on the distribution of true effects in the class, which can often be estimated from the pooled history of similar programs. Or it can base the primary analysis on the skeptical prior described next.
+The sponsor can discount the phase 2 information, by a factor or by inflating its variance, so that it counts for fewer patients than the phase 2 trial enrolled. It can center the prior on the distribution of true effects in the class, which can often be estimated from the pooled history of similar programs. Or it can base the primary analysis on the skeptical prior described next.
 
 ## Skeptical, enthusiastic and noninformative priors {#sec-priors-three}
 
@@ -89,31 +90,27 @@ Where a prior is only meant to regularize a nuisance parameter, a weakly informa
 
 Report the default prior's effective sample size (@sec-priors-ess) and sensitivity to its scale. A default is easy to defend when its prior sample size is a small fraction of the trial and the conclusions do not move under a doubling of its scale. A default that carries the result is an informative prior and has to be justified as one.
 
-Suppose the trial ran to its 508 events and observed a hazard ratio of 0.80, so $\hat\theta = 0.223$ with standard error $0.089$ and a z statistic of 2.51. The traditional result is a one-sided p-value of 0.006, below 0.025. @tbl-three-priors gives the posterior under each reference prior, along with the prior's weight in events, computed with the formula of @sec-priors-ess.
+Suppose the trial ran to its `r d_design` events and observed a hazard ratio of 0.80, so $\hat\theta = `r sprintf("%.3f", -log(0.80))`$ with standard error $`r sprintf("%.3f", se_design)`$ and a z statistic of `r sprintf("%.2f", -log(0.80) / se_design)`. The traditional result is a one-sided p-value of `r sprintf("%.3f", pnorm(log(0.80) / se_design))`, below 0.025. @tbl-three-priors gives the posterior under each reference prior, along with the prior's weight in events, computed with the formula of @sec-priors-ess.
 
 @fig-priors-grid shows how the posterior is formed under the skeptical and the enthusiastic prior. The two rows of the figure have the same likelihood.
 
 ```{r}
 #| label: fig-priors-grid
-#| fig-cap: "Prior times likelihood equals posterior on a grid of the log hazard ratio effect $\\theta = -\\log \\mathrm{HR}$ (from -0.3 to 0.8 in steps of 0.05), for 508 events and observed HR 0.80. The bars of each panel are scaled to sum to 1. Top: skeptical prior $N(0, 0.175^2)$. Bottom: enthusiastic prior $N(0.288, 0.175^2)$. The dashed line marks no effect."
+#| fig-cap: !expr sprintf("Prior, likelihood and posterior for %.0f events and observed HR 0.80, on a grid of $\\theta = -\\log \\mathrm{HR}$ from $-0.6$ to $0.8$ in steps of $0.05$. Each panel sums to 1, and each posterior bar is the product of the prior and likelihood bars at that point divided by the sum of the products over the grid. The top row uses the skeptical prior $N(0, %.3f^2)$ and the bottom row the enthusiastic prior $N(%.3f, %.3f^2)$. The dashed line marks no effect.", d_design, theta_a / 1.645, theta_a, theta_a / 1.645)
 #| fig-width: 7
 #| fig-height: 4.2
 #| out-width: "100%"
 library(patchwork)
-th <- seq(-0.3, 0.8, by = 0.05); est <- -log(0.80); s_ref <- theta_a / 1.645
+th <- seq(-0.6, 0.8, by = 0.05); est <- -log(0.80); s_ref <- theta_a / 1.645
 prior_row <- function(m0, lab) {
   g <- grid_update(th, dnorm(th, m0, s_ref), dnorm(est, th, se_design))
   bar <- function(y, t, ylab = NULL) ggplot(data.frame(th, y), aes(th, y)) + geom_col(fill = "#7570B3", width = 0.04) + geom_vline(xintercept = 0, linetype = 2) +
     labs(x = expression(theta), y = ylab, title = t) + theme_minimal(base_size = 11)
-  sym <- function(s) ggplot() + annotate("text", 0, 0, label = s, size = 9) + theme_void()
-  bar(g$prior, "Prior", lab) + sym("x") + bar(g$likelihood, "Likelihood") + sym("=") + bar(g$posterior, "Posterior") + plot_layout(widths = c(4, 0.7, 4, 0.7, 4))
+  sym <- function(s) ggplot() + annotate("text", 0, 0, label = s, size = 9, parse = TRUE) + theme_void()
+  rescale <- ggplot() + annotate("segment", x = -0.45, xend = 0.45, y = 0, yend = 0, arrow = arrow(length = grid::unit(2, "mm"))) + annotate("text", 0, 0.3, label = "rescale", size = 2.2) + coord_cartesian(xlim = c(-0.5, 0.5), ylim = c(-1, 1), clip = "off") + theme_void()
+  bar(g$prior, "Prior", lab) + sym("'' %*% ''") + bar(g$likelihood, "Likelihood") + rescale + bar(g$posterior, "Posterior") + plot_layout(widths = c(4, 0.7, 4, 0.7, 4))
 }
 prior_row(0, "Skeptical") / prior_row(theta_a, "Enthusiastic")
-```
-
-```{r}
-#| include: false
-pb <- sapply(c(0, theta_a), function(m0) with(normal_update(m0, s_ref, est, se_design), pnorm(mean / sd)))
 ```
 
 The likelihood sits near 0.22, with a spread much narrower than either prior. The skeptical posterior is pulled toward zero and the enthusiastic posterior toward the design effect, but both end up close to the likelihood, because the data carry about four times the weight of either prior.
@@ -131,11 +128,11 @@ knitr::kable(data.frame(Prior = pri$Prior, `ESS (events)` = round(ess_events(pri
 
 Under the noninformative prior the posterior probability of benefit is `r sprintf("%.3f", pnorm(pm[1] / ps[1]))`, which is one minus the one-sided p-value of `r sprintf("%.3f", pnorm(-est / se_design))`, the agreement discussed in @sec-evidence. The skeptic started with only a 5 percent chance that the drug works as designed. After the trial the skeptic's posterior hazard ratio is `r sprintf("%.2f", exp(-pm[2]))`, with the estimate moved about `r round(100 * (1 - pm[2] / est))` percent of the way back toward the null, and the posterior probability of benefit is `r sprintf("%.3f", pnorm(pm[2] / ps[2]))`, still above 0.975.
 
-The skeptical prior here is worth 131 events, a quarter of the trial. Its spread is tied to the sponsor's own design alternative, so a sponsor with an optimistic alternative gets a wide skeptical prior. A regulator who thinks the realistic effect is smaller than the design alternative would ask for a smaller spread around the same center, and the sponsor should respond with the sensitivity analysis of @sec-priors-sensitivity. A skeptic and an enthusiast can also end up some distance apart on one data set. In the reanalysis of the EOLIA trial of extracorporeal oxygenation for severe acute respiratory distress syndrome, the posterior probability of benefit was 88 percent for the one and 99 percent for the other (@sec-priors-practice).
+The skeptical prior here is worth `r round(ess_events(s_ref))` events, a quarter of the trial. Its spread is tied to the sponsor's own design alternative, so a sponsor with an optimistic alternative gets a wide skeptical prior. A regulator who thinks the realistic effect is smaller than the design alternative would ask for a smaller spread around the same center, and the sponsor should respond with the sensitivity analysis of @sec-priors-sensitivity. A skeptic and an enthusiast can also end up some distance apart on one data set. In the reanalysis of the EOLIA trial of extracorporeal oxygenation for severe acute respiratory distress syndrome, the posterior probability of benefit was 88 percent for the one and 99 percent for the other (@sec-priors-practice).
 
 ## Why default flat priors fail on the scale that matters {#sec-priors-flat}
 
-The noninformative prior in @tbl-three-priors was harmless because the likelihood for $\theta$ was normal and the prior was flat on the same scale. In small trials, and with binary endpoints, regression models and dose-response, it often is not. A prior that is vague about the parameters of a model can be informative about quantities computed from them, and the treatment effect a trial is designed to estimate is nearly always such a quantity. This section follows our manuscript on priors and predictive stopping [@polson2026simbayes].
+The noninformative prior in @tbl-three-priors was harmless because the likelihood for $\theta$ was normal and the prior was flat on the same scale. In small trials, and with binary endpoints, regression models and dose-response, the likelihood is often far from normal, or the prior is flat on a scale other than that of the effect. A prior that is vague about the parameters of a model can be informative about quantities computed from them, and the treatment effect a trial is designed to estimate is nearly always such a quantity. This section follows our manuscript on priors and predictive stopping [@polson2026simbayes].
 
 ### Independent beta priors imply an extreme prior on the risk difference
 
@@ -143,12 +140,12 @@ Consider a two-arm trial with a binary endpoint and response rates $p_1$ (treatm
 
 ```{r}
 #| label: fig-implied-delta
-#| fig-cap: "Implied prior density of the risk difference $p_1 - p_0$ under independent priors on the two arms, from 400,000 simulated draws. The shaded band is $|p_1 - p_0| \\le 0.15$, a generic range for illustration and not an indication-specific margin."
+#| fig-cap: "Implied prior density of the risk difference $p_1 - p_0$ under independent priors on the two arms, from 400,000 simulated draws. The shaded band is $|p_1 - p_0| \\le 0.3$; the text gives the prior probability outside it."
 #| code-fold: true
 set.seed(2026); n <- 4e5
 pr <- list("Jeffreys Beta(0.5, 0.5)" = c(.5, .5), "Uniform Beta(1, 1)" = c(1, 1), "Informative Beta(20, 20)" = c(20, 20))
 dl <- do.call(rbind, lapply(names(pr), function(k) data.frame(prior = k, delta = rbeta(n, pr[[k]][1], pr[[k]][2]) - rbeta(n, pr[[k]][1], pr[[k]][2]))))
-ggplot(dl, aes(delta, colour = prior, linetype = prior)) + annotate("rect", xmin = -.15, xmax = .15, ymin = 0, ymax = Inf, alpha = .12) +
+ggplot(dl, aes(delta, colour = prior, linetype = prior)) + annotate("rect", xmin = -.3, xmax = .3, ymin = 0, ymax = Inf, alpha = .12) +
   geom_freqpoly(aes(y = after_stat(density)), bins = 120, boundary = -1) + coord_cartesian(ylim = c(0, 4.5)) +
   scale_colour_brewer(palette = "Dark2") + scale_linetype_manual(values = c("dotdash", "solid", "dashed")) +
   labs(x = "risk difference p1 - p0", y = "prior density", colour = NULL, linetype = NULL) + theme_minimal()
@@ -161,7 +158,7 @@ Novick and Grizzle [-@novick1965] used independent beta priors to analyze a clin
 
 ### Flat priors on logistic coefficients
 
-A logistic dose-response model, $\mathrm{logit}\, p(x) = \beta_0 + \beta_1 (x - 30)$, has coefficients on the log-odds scale, a scale on which most clinicians have no intuition. The common default is a vague normal prior on each coefficient, for example $N(0, 10^2)$. On the probability scale this prior is not vague. The inverse logit saturates, so a coefficient with standard deviation 10 on the log-odds scale pushes most of the prior mass to the boundaries.
+A logistic dose-response model for doses from 10 to 50 mg, $\mathrm{logit}\, p(x) = \beta_0 + \beta_1 (x - 30)$, has coefficients on the log-odds scale, a scale on which most clinicians have no intuition. The common default is a vague normal prior on each coefficient, for example $N(0, 10^2)$. On the probability scale this prior is not vague. The inverse logit saturates, so a coefficient with standard deviation 10 on the log-odds scale pushes most of the prior mass to the boundaries.
 
 ```{r}
 #| label: flat-logistic
@@ -184,7 +181,7 @@ $$ {#eq-cmp}
 where $f = F'$ is the density associated with the link [@bedrick1996; @polson2026simbayes].
 
 ::: {.callout-note title="Technical note: why the conditional means prior is a data-augmentation prior" collapse="true"}
-Each factor in @eq-cmp has the form of a binomial likelihood contribution for the success probability at the design point $\tilde x_i$, with $a_{1i} - 1$ successes and $a_{2i} - 1$ failures. The conditional means prior is therefore equivalent to adding $a_{1i} + a_{2i} - 2$ pseudo-observations at each of the $p$ design points to the data, with the factor $f(\tilde x_i'\beta)$ playing the part of the Jacobian of the transformation from probabilities to coefficients. For the logistic link $f = F(1 - F)$, so the factors combine to $F^{a_{1i}}(1 - F)^{a_{2i}}$, which is the likelihood of $a_{1i}$ successes and $a_{2i}$ failures. A conditional means prior on a logistic model therefore counts as $a_{1i} + a_{2i}$ pseudo-patients at design point $i$, and the effective sample size of the next section is exact for this prior.
+In @eq-cmp the factor $f(\tilde x_i'\beta)$ is the Jacobian of the map from $\beta$ to the success probability at design point $\tilde x_i$. For the logistic link $f = F(1 - F)$, so the factor for design point $i$ becomes $F^{a_{1i}}(1 - F)^{a_{2i}}$, the binomial likelihood kernel for $a_{1i}$ successes and $a_{2i}$ failures (the counts need not be whole numbers). A conditional means prior on a logistic model therefore counts as $a_{1i} + a_{2i}$ pseudo-patients at design point $i$, which is the beta effective sample size of @eq-ess-beta. For other links the factor does not in general have this binomial form.
 :::
 
 For use in a protocol, the clinician gives for each design point a mean $m_i$ and a prior sample size $\nu_i$, and the hyperparameters are $a_{1i} = \nu_i m_i$ and $a_{2i} = \nu_i(1 - m_i)$. As a numerical illustration, take a new agent in a dose range from 10 to 50 mg. The clinician expects about 30 percent response at 10 mg and 70 percent at 50 mg, and gives each statement the weight of 10 patients. That gives $\mathrm{Beta}(3, 7)$ at 10 mg and $\mathrm{Beta}(7, 3)$ at 50 mg. @fig-cmp compares samples from the induced prior with the default $N(0, 10^2)$.
@@ -195,7 +192,7 @@ For use in a protocol, the clinician gives for each design point a mean $m_i$ an
 #| code-fold: true
 cmp <- cmp_samples(3, 7, 7, 3, 10, 50, 2e5, seed = 2026)
 dd <- rbind(data.frame(panel = "response probability at 30 mg", x = plogis(cmp$b0), prior = "conditional means"),
-            data.frame(panel = "response probability at 30 mg", x = plogis(b0), prior = "N(0,10^2) default"),
+            data.frame(panel = "response probability at 30 mg", x = plogis(b0), prior = "N(0, 10²) default"),
             data.frame(panel = "log-odds slope per mg", x = cmp$slope, prior = "conditional means"))
 dd$panel <- factor(dd$panel, levels = c("response probability at 30 mg", "log-odds slope per mg"))
 ggplot(dd, aes(x, colour = prior, fill = prior, alpha = prior)) + geom_histogram(aes(y = after_stat(density)), bins = 60, position = "identity") +
@@ -211,7 +208,7 @@ With a covariate such as baseline severity, the design points represent typical 
 
 ## How much does a prior weigh: effective sample size {#sec-priors-ess}
 
-The skeptical prior in @tbl-three-priors was said to be worth 131 events. Morita, Thall and Müller [-@morita2008] made this kind of statement precise. They define the effective sample size (ESS) of a parametric prior as the number of observations whose information about the parameter is equivalent to the prior's, using a minimally informative reference prior as the baseline.
+The skeptical prior in @tbl-three-priors was said to be worth `r round(ess_events(s_ref))` events. Morita, Thall and Müller [-@morita2008] made this kind of statement precise. They define the effective sample size (ESS) of a parametric prior as the number of observations whose information about the parameter is equivalent to the prior's, using a minimally informative reference prior as the baseline.
 
 For a response probability with a $\mathrm{Beta}(a, b)$ prior, @sec-ess derived the ESS from the weighted-average form of the posterior mean, and the other definitions roughly agree with it:
 
@@ -225,7 +222,7 @@ $$
 \mathrm{ESS} = \frac{\sigma^2}{s_0^2}.
 $$ {#eq-ess-normal}
 
-For the log hazard ratio with 1:1 allocation, each event carries variance 4, so $\mathrm{ESS} = 4/s_0^2$ events, which is the package function `ess_events` used above. A skeptical prior with $s_0 = 0.175$ is worth $4/0.0306 = 131$ events, and the enthusiastic prior with the same spread is worth the same. If the trial plans 508 events, these priors carry about 26 percent as much information as the data.
+For the log hazard ratio with 1:1 allocation, each event carries variance 4, so $\mathrm{ESS} = 4/s_0^2$ events, which is the package function `ess_events` used above. A skeptical prior with $s_0 = 0.175$ is worth $4/0.0306 = `r round(ess_events(s_ref))`$ events, and the enthusiastic prior with the same spread is worth the same. If the trial plans `r d_design` events, these priors carry about `r round(100 * ess_events(s_ref) / d_design)` percent as much information as the data.
 
 In our working paper comparing Bayesian and standard design we wrote: "A prior worth five patients in a trial of five hundred is a modeling choice; a prior worth two hundred is an assumption that needs defending" [@polson2026bayesstandard]. A reviewer may or may not accept that a phase 2 trial of 100 events deserves to count for 50 events in the confirmatory analysis, but once the ESS is stated both sides can see what they are disagreeing about.
 
@@ -239,7 +236,7 @@ knitr::kable(data.frame(a0 = sprintf("%.2f", a0), Prior = sprintf("Beta(%.1f, %.
              col.names = c("$a_0$", "Prior", "Prior mean", "ESS ($a + b$)", "Share of a 400-patient trial"))
 ```
 
-For the conjugate beta and normal families these formulas do not depend on the data. For a mixture prior, such as the robust prior of the next section, the ESS depends on the data, because the data change the mixture weights. The FDA draft asks sponsors to report the ESS "for the entire plausible range of outcomes", together with its maximum and its mean (Section V.E), and to compare it with the ESS of a noninformative prior.
+For the conjugate beta and normal families these formulas do not depend on the data. For a mixture prior, the ESS of Morita, Thall and Müller can also be computed before the trial. For a robust mixture such as the one in the next section, @sec-borrowing also uses a component-weighted ESS, which weights each component's ESS by its posterior probability and therefore changes with the observed outcomes. The FDA draft asks sponsors to report the ESS "for the entire plausible range of outcomes", together with its maximum and its mean (Section V.E), and to compare it with the ESS of a noninformative prior.
 
 ESS does not describe where the prior is centered. Two priors with the same ESS and different means have very different effects on a trial whose truth sits away from the prior mean. A prior with a small ESS can also be decisive: if the trial is at a decision boundary, a prior worth five patients can change the decision. The ESS is therefore reported alongside a sensitivity analysis, which should show how the posterior and the operating characteristics change with the prior's weight [@morita2010evaluating].
 
@@ -251,7 +248,7 @@ The standard defense is a robust mixture prior, developed in @sec-borrowing. It 
 
 ```{r}
 #| label: tbl-mixture
-#| tbl-colwidths: [14,7,17,14,19,12,17]
+#| tbl-colwidths: [13,7,15,14,17,17,17]
 #| tbl-cap: "Robust mixture prior $0.8 N(0.29, 0.10^2) + 0.2 N(0, 1^2)$ against the pure informative prior $N(0.29, 0.10^2)$, for four observed estimates of $\\theta = -\\log \\mathrm{HR}$ with standard error 0.12 (positive values favor the treatment). Weight is the posterior weight of the informative component."
 comps <- data.frame(weight = c(0.8, 0.2), mean = c(0.29, 0), sd = c(0.10, 1))
 mix <- do.call(rbind, lapply(c(0.29, 0.15, 0, -0.20), function(e) {
@@ -268,7 +265,7 @@ m1 <- mixture_posterior(0.29, 0.12, comps)
 m4 <- mixture_posterior(-0.20, 0.12, comps); i4 <- normal_update(0.29, 0.10, -0.20, 0.12)
 ```
 
-In @tbl-mixture, when the observed effect equals the informative mean, the mixture and the single prior agree and the informative component has a posterior weight of `r round(100 * m1$weights[1])` percent. In the last row the observed effect is $\theta = -0.20$ (the negative log hazard ratio), a harmful hazard ratio of 1.22 that lies about three prior-predictive standard deviations from the informative prior's center. The pure informative prior still gives a positive posterior mean of `r sprintf("%.3f", i4$mean)` and a posterior probability of benefit of `r sprintf("%.2f", pnorm(i4$mean / i4$sd))`. Under the mixture, the vague component has `r round(100 * (1 - m4$weights[1]))` percent of the weight, the posterior mean is `r sprintf("%.3f", sum(m4$weights * m4$means))`, much closer to the data, and the posterior probability of benefit is `r sprintf("%.2f", m4$p_pos)`. The FDA draft describes dynamic discounting methods in these terms: they "borrow less when the data are less similar" (Section V.D).
+In @tbl-mixture, when the observed effect equals the informative mean, the mixture and the single prior agree and the informative component has a posterior weight of `r round(100 * m1$weights[1])` percent. In the last row the observed estimate is $\hat\theta = -0.20$, a harmful hazard ratio of 1.22 that lies about three prior-predictive standard deviations from the informative prior's center. The pure informative prior still gives a positive posterior mean of `r sprintf("%.3f", i4$mean)` and a posterior probability of benefit of `r sprintf("%.2f", pnorm(i4$mean / i4$sd))`. Under the mixture, the vague component has `r round(100 * (1 - m4$weights[1]))` percent of the weight, the posterior mean is `r sprintf("%.3f", sum(m4$weights * m4$means))`, much closer to the data, and the posterior probability of benefit is `r sprintf("%.2f", m4$p_pos)`. The FDA draft describes dynamic discounting methods in these terms: they "borrow less when the data are less similar" (Section V.D).
 
 The weight 0.2 on the vague component is itself a prior judgment, and simulations should assess type I error, power and expected sample size when the informative prior is wrong.
 
@@ -290,7 +287,7 @@ tip_mean <- uniroot(function(m) pp_fun(s_ref, m) - 0.975, c(-2, 0.2))$root
 tip_sd <- uniroot(function(s) pp_fun(s) - 0.975, c(0.01, 1))$root
 ```
 
-The curve in @fig-sensitivity is flat to the right and falls only when the prior becomes strong. For prior standard deviations above about 0.15 (ESS up to about 180 events) the posterior probability of benefit stays above 0.98. It falls below the 0.975 threshold only when the skeptical prior is as tight as $s_0 = `r sprintf("%.2f", tip_sd)`$, which is worth `r round(ess_events(tip_sd))` events, about two thirds of the information in the trial.
+The curve in @fig-sensitivity is flat to the right and falls only when the prior becomes strong. For prior standard deviations above 0.15 (ESS up to `r round(ess_events(0.15))` events) the posterior probability of benefit stays above `r sprintf("%.2f", floor(100 * pp_fun(0.15)) / 100)`. It falls below the 0.975 threshold only when the skeptical prior is as tight as $s_0 = `r sprintf("%.2f", tip_sd)`$, which is worth `r round(ess_events(tip_sd))` events, about two thirds of the information in the trial.
 
 ### The tipping-point prior {#sec-priors-tipping}
 
@@ -310,7 +307,7 @@ The FDA's January 2026 draft guidance is the first FDA statement on the Bayesian
 
 3. Noninformative and minimally informative priors. Such priors can still influence the posterior when data are sparse, and a prior that is flat on one scale is generally not flat on another. Check the distribution it induces for the estimand, as in the beta and logistic examples above. Noninformative priors also serve as the reference against which ESS is reported.
 
-4. Skeptical priors. Section V.C discusses the uses described in @sec-priors-three. It also notes that enthusiastic priors can help control early stopping for futility.
+4. Skeptical priors. Section V.C discusses the uses described in @sec-priors-three. It also notes that enthusiastic priors can temper early stopping for futility.
 
 5. Informative priors need more. "Informative priors will generally need a greater amount of justification" (Section V.A), and sponsors who borrow should justify the relevance of the information and consider the feasibility of alternatives without borrowing (Section V.D.1). Such priors have most often been proposed in pediatrics and rare diseases. Details of prior construction (a prespecified search, criteria against preferential selection of favorable studies, relevance of the estimand and population) are in @sec-borrowing. FDA's *Informative Bayesian Methods in Pediatric Clinical Trials* (draft, December 2026) recommends agreement on the specific prior and Bayesian model before trial initiation. It also recommends comparing prior ESS with the planned pediatric sample size [@fda_pediatric_bayes_2026].
 
@@ -344,7 +341,7 @@ A prior section of a protocol or statistical analysis plan should contain, at mi
 
 1. The analysis prior, by name and parameters, on the scale of the estimand, together with its implied distribution for the estimand (for example, the implied prior on the risk difference or the hazard ratio) so that a reviewer does not have to compute it.
 2. Its provenance: the data, search or elicitation exercise from which it was built, with the dates and the people involved, and the criteria for including or excluding sources, written before the data from the current trial are seen.
-3. Its effective sample size, as defined in Morita, Thall and Müller (2008), by formula for conjugate priors and by simulation for mixtures, over the plausible range of outcomes, and as a share of the planned sample size.
+3. The prior's effective sample size and the definition used. For a robust mixture, also define a measure of borrowing in the same units and evaluate it over the plausible range of outcomes, directly or by simulation. Report each measure as a count and as a share of the planned sample size.
 4. The comparison priors: a noninformative prior (reference), a skeptical prior, and where useful an enthusiastic prior, with the posterior summaries under each.
 5. The sensitivity analysis: the family of priors (for example, an ESS from zero to twice the proposed value, set through the standard deviation, and a stated range for the mean), the success criterion, and the tipping-point report.
 6. The robustness provision: if the prior is informative, the mixture or discounting rule applied under prior-data conflict, with its parameters, and the simulation that evaluated it.
@@ -359,9 +356,11 @@ A prior section of a protocol or statistical analysis plan should contain, at mi
 
 *A flat prior mistaken for no prior.* A prior that is flat on one scale carries implicit commitments on every other scale, so compute what it implies about the estimand before claiming that it is neutral. The issue disappears in a large trial with a normal likelihood. It remains in small binary trials and in dose-response and subgroup models.
 
-*A prior that matters presented as a prior that does not.* A skeptical prior of ESS 131 in a trial of 508 events changes the posterior hazard ratio from 0.80 to 0.84. Report both values and the ESS, so that the reader sees how much the prior moved the estimate.
+*A prior that matters presented as a prior that does not.* A skeptical prior of ESS `r round(ess_events(s_ref))` in a trial of `r d_design` events changes the posterior hazard ratio from 0.80 to `r sprintf("%.2f", exp(-pm[2]))`. Report both values and the ESS, so that the reader sees how much the prior moved the estimate.
 
 ## In practice {#sec-priors-practice}
+
+Two of the four trials below fixed their priors in advance (REMAP-CAP and BNT162b2), and two were analyzed post hoc under several priors or borrowing weights (pediatric belimumab and EOLIA).
 
 ### Pediatric belimumab in lupus: a tipping point over the borrowing weight {#sec-priors-belimumab}
 
@@ -381,14 +380,14 @@ The design target was an absolute mortality reduction of at least 20 percentage 
 
 ### BNT162b2: a deliberately weak prior with a calibrated threshold {#sec-priors-bnt}
 
-In the pivotal Pfizer-BioNTech vaccine trial (analysis and numbers in @sec-bayes-bnt), the prior was placed on $p = (1 - \mathrm{VE})/(2 - \mathrm{VE})$, where VE is vaccine efficacy. With equal surveillance time in the two arms, $p$ is the probability that a case falls in the vaccine arm. The $\mathrm{Beta}(0.700102, 1)$ prior has mean 0.4118, the value of $p$ at $\mathrm{VE} = 30$ percent. Its ESS by @eq-ess-beta is $a + b = 1.7$ cases, against a final analysis planned at 164 COVID-19 cases. The thresholds (0.995 at an interim analysis, 0.986 at the final one) were calibrated to keep the overall one-sided type I error at most 0.025 [@pfizer_sap_2020]. The trial is described in @sec-landmark-bnt.
+In the pivotal Pfizer-BioNTech vaccine trial (analysis and numbers in @sec-bayes-bnt), the prior was placed on $p = (1 - \mathrm{VE})/(2 - \mathrm{VE})$, where VE is vaccine efficacy. With equal surveillance time in the two arms, $p$ is the probability that a case falls in the vaccine arm. The $\mathrm{Beta}(0.700102, 1)$ prior has mean 0.4118, the value of $p$ at $\mathrm{VE} = 30$ percent. Its ESS by @eq-ess-beta is $a + b = 1.7$ cases, against a final analysis planned at 164 COVID-19 cases. The thresholds on $\Pr(\mathrm{VE} > 30\% \mid \text{data})$ (0.995 at an interim analysis, 0.986 at the final one) were calibrated to keep the overall one-sided type I error at most 0.025 [@pfizer_sap_2020]. The trial is described in @sec-landmark-bnt.
 
 ## Key points {.unnumbered}
 
 - The traditional design conditions on a design alternative in the power calculation and states no uncertainty about it. A Bayesian protocol asks the sponsor to state that uncertainty as a prior, and assurance averages power over it.
-- Priors come from phase 2 data, earlier programs and literature, structured expert elicitation (SHELF) and mechanistic models. Phase 2 estimates are inflated by selection: in the illustration, programs that advanced had a phase 2 hazard ratio of 0.71 and a true one of 0.86.
-- Skeptical, enthusiastic and noninformative priors are reference points that show which audiences the data convince. A skeptical prior with a 5 percent chance of the design effect is worth 131 events here, a quarter of a 508-event trial.
-- "Flat" is a statement about one scale. Independent uniform or Jeffreys priors on two arms put 49 to 56 percent prior probability on a risk difference larger than 30 points in either direction, and $N(0, 10^2)$ priors on logistic coefficients put `r flat_pct` percent of mass on probabilities below 0.05 or above 0.95. The conditional means prior moves the elicitation to the probability scale, and it is a data-augmentation prior with countable pseudo-patients.
+- Priors come from phase 2 data, earlier programs and literature, structured expert elicitation (SHELF) and mechanistic models. Phase 2 estimates are inflated by selection: in the illustration, programs that advanced had a phase 2 hazard ratio of `r sprintf("%.2f", hr2_adv)` and a true one of `r sprintf("%.2f", hrtrue_adv)`.
+- Skeptical, enthusiastic and noninformative priors are reference points that show which audiences the data convince. A skeptical prior with a 5 percent chance of the design effect is worth `r round(ess_events(s_ref))` events here, a quarter of a `r d_design`-event trial.
+- "Flat" is a statement about one scale. Independent uniform or Jeffreys priors on two arms put `r round(100 * imp["Uniform Beta(1, 1)", 2])` to `r round(100 * imp["Jeffreys Beta(0.5, 0.5)", 2])` percent prior probability on a risk difference larger than 30 points in either direction, and $N(0, 10^2)$ priors on logistic coefficients put `r flat_pct` percent of the prior mass at the center of the dose range on response probabilities below 0.05 or above 0.95. The conditional means prior moves the elicitation to the probability scale, and it is a data-augmentation prior with countable pseudo-patients.
 - Effective sample size reports the weight of a prior in patients: $a + b$ for a beta, $\sigma^2 / s_0^2$ for a normal, $4/s_0^2$ events for a log hazard ratio. When the data disagree with an informative prior, a robust mixture moves weight to a vague component (@sec-borrowing).
 - Report a sensitivity analysis over the prior scale and a tipping point: the least extreme prior in a stated family that reverses the conclusion.
 - The FDA's January 2026 draft recommends a prespecified prior, distinguishes calibrated from uncalibrated success criteria, and asks for the ESS and sensitivity analyses. The 2010 guidance for devices is final.

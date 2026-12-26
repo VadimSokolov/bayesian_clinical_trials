@@ -6,10 +6,9 @@ project:
 book:
   title: "Bayesian Clinical Trials"
   author:
-    - Alexandra Sokolova
-    - Vadim Sokolov
     - Nicholas G. Polson
-  date: today
+    - Vadim Sokolov
+  date: 2026-12-25
   sidebar:
     tools:
       - icon: github

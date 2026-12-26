@@ -1,7 +1,7 @@
 # Chapter 21. Master Protocols and Platform Trials
 
 <!-- cite:begin -->
-From *Bayesian Clinical Trials* by Alexandra Sokolova, Vadim Sokolov and Nicholas G. Polson (2026), chapter 21. Cite as Sokolova, Sokolov and Polson (2026), *Bayesian Clinical Trials*, edition 1, https://doi.org/10.5281/zenodo.25643988. Book page: https://vsokolov.org/books/bayesian_clinical_trials/. Source: https://github.com/VadimSokolov/bayesian_clinical_trials.
+From *Bayesian Clinical Trials* by Nicholas G. Polson and Vadim Sokolov (2026), chapter 21. Cite as Polson and Sokolov (2026), *Bayesian Clinical Trials*, edition 1, https://doi.org/10.5281/zenodo.25658693. Book page: https://vsokolov.org/books/bayesian_clinical_trials/. Source: https://github.com/VadimSokolov/bayesian_clinical_trials.
 <!-- cite:end -->
 
 A platform trial keeps its sites, database and control arm in place while drugs enter and leave. Sharing the control saves patients: five drugs at 80 patients per arm need 480 patients in place of 800 in separate trials. The expected number of false positives stays the same, but the errors become correlated, so several can occur together. Controls enrolled before a drug joined the platform are risky to use. In our simulation, a drift of 2 points per year in the control response gave a one sided type I error of 8.1 percent, against the nominal 2.5, when all controls were pooled. FDA generally recommends concurrent controls for the primary analysis, and the EMA draft generally rejects others. Platforms can be frequentist, like STAMPEDE and RECOVERY, or Bayesian. I-SPY 2, GBM AGILE, REMAP-CAP, the COVID-19 heparin trials and PANORAMIC are the Bayesian examples. EPAD, an Alzheimer's platform, never opened a treatment arm, because the parties could not agree on sponsorship and a legal framework.
@@ -13,7 +13,7 @@ Master protocols (Woodcock and LaVange 2017, FDA's final oncology guidance (2022
 ## New results
 
 <!-- results:begin -->
-- [Shared control false positive counts for four arms](../RESULTS.md#shared_control_false_positive_counts) (Section 21.4.1, page 441; computed): With a shared control and equal allocation, the chance of at least one false positive among four null arms, each tested at one sided 0.025, falls from 9.6 to 7.8 percent and the chance of two or more rises from 0.4 to 1.7 percent, while the mean count stays at 0.10. New in this book.
+- [Shared control false positive counts for four arms](../RESULTS.md#shared_control_false_positive_counts) (Section 21.4.1, page 447; computed): With a shared control and equal allocation, the chance of at least one false positive among four null arms, each tested at one sided 0.025, falls from 9.6 to 7.8 percent and the chance of two or more rises from 0.4 to 1.7 percent, while the mean count stays at 0.10. New in this book.
 <!-- results:end -->
 
 ## Key terms

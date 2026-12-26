@@ -1,7 +1,7 @@
 # Chapter 7. Hierarchical Models: How Much to Pool
 
 <!-- cite:begin -->
-From *Bayesian Clinical Trials* by Alexandra Sokolova, Vadim Sokolov and Nicholas G. Polson (2026), chapter 7. Cite as Sokolova, Sokolov and Polson (2026), *Bayesian Clinical Trials*, edition 1, https://doi.org/10.5281/zenodo.25643988. Book page: https://vsokolov.org/books/bayesian_clinical_trials/. Source: https://github.com/VadimSokolov/bayesian_clinical_trials.
+From *Bayesian Clinical Trials* by Nicholas G. Polson and Vadim Sokolov (2026), chapter 7. Cite as Polson and Sokolov (2026), *Bayesian Clinical Trials*, edition 1, https://doi.org/10.5281/zenodo.25658693. Book page: https://vsokolov.org/books/bayesian_clinical_trials/. Source: https://github.com/VadimSokolov/bayesian_clinical_trials.
 <!-- cite:end -->
 
 Subgroups, tumor types and trial arms can be analyzed one at a time or lumped together. A hierarchical model falls between the two, and how far it pools depends on tau, the standard deviation of the true group effects. When tau is near zero all groups share one estimate, and when it is large each stands alone. In 1970 baseball data, pulling 18 early batting averages toward their mean cut the squared prediction error by 71 percent. Pooling can also mislead. In a hypothetical basket trial with nine tumor types at 40 percent response and one at 10 percent, the model raises the odd one to about 29 percent. In a simulation where one group of eight truly responds, nearly complete pooling raises the false positive rate of the others from 2.5 to 17.7 percent. A few groups say little about tau, so results should be reported over a range of values. The other examples are eight school coaching experiments and a trial of four ulcer operations.

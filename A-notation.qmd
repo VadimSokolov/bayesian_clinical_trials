@@ -1,6 +1,6 @@
 # Notation {#sec-notation}
 
-This appendix lists the book's main symbols, abbreviations, and key terms. Where a chapter defines a symbol or term differently, the chapter's definition applies.
+Where a chapter defines a symbol or term differently, the chapter's definition applies.
 
 ## Symbols {#sec-notation-symbols}
 
@@ -12,7 +12,7 @@ This appendix lists the book's main symbols, abbreviations, and key terms. Where
 | $a$, $c$ | The smallest effect that counts as a benefit (0 for superiority) and the posterior probability threshold in that criterion. |
 | $b$ | Threshold on the Bayes factor (or on the e-value, $b = 1/\alpha$), distinct from the posterior probability threshold $c$. |
 | $p_j$ | Response probability in arm $j$. The index $j = 0$ is the control arm. |
-| $n$, $n_j$ | Sample size in patients or, for time-to-event outcomes, the number of events. $n_j$ is the size of arm $j$. |
+| $n$, $n_j$ | Sample size in patients or, for time-to-event outcomes, the number of events. $n_j$ is the size of arm $j$. Some two-arm formulas use $n$ per arm (@tbl-notation-args). |
 | $I$ | Fisher information per patient (or per event). The total information is $nI$. In @sec-survival, $I_k$ denotes time interval $k$. |
 | $Z_n$ | Standardized test statistic after $n$ observations. |
 | $\xi$ | Expected final standardized statistic, $\xi = \theta\sqrt{I_{\max}}$, in @sec-sequential and @sec-predictive. Here $I_{\max}$ is the planned total information. |
@@ -27,20 +27,20 @@ This appendix lists the book's main symbols, abbreviations, and key terms. Where
 | $z_\alpha$ | Upper $\alpha$ quantile of the standard normal distribution. With a posterior probability threshold as subscript, $z_c = \Phi^{-1}(c)$ and $z_{p^*} = \Phi^{-1}(p^*)$. |
 | $\Phi$ | Cumulative distribution function of the standard normal distribution. |
 | $\mathrm{BF}$, $\mathrm{BF}_{10}$ | Bayes factor, with $\mathrm{BF}_{10}$ in favor of the alternative over the null. |
-| $E_n$ | E-value, or test martingale, at stage $n$. |
+| $E_n$ | E-value at stage $n$. In sequential monitoring it is the current value of an e-process, such as a test martingale (@sec-evalues). |
 | $t$ | Information fraction in a group sequential design, the share of the planned information accrued so far. |
 | $T$ | Observation time or follow-up exposure on the stated scale: weeks in @sec-lifecycle and patient-years in @sec-gamma-poisson. In @sec-survival, $T$ also denotes an individual event time. Sequential decision problems define $T$ as a stopping time or a maximum trial size. |
 | $\mathrm{Beta}(a,b)$ | Beta distribution with shape parameters $a$ and $b$, the conjugate prior for a response probability. Here $a$ and $b$ are shape parameters, distinct from the thresholds $a$ and $b$ above. |
-| $\mathrm{Gamma}(a_G,b_G)$ | Gamma distribution with shape $a_G$ and rate $b_G$, mean $a_G/b_G$, the conjugate prior for an event rate. The rate $b_G$ is measured in patient-years. |
-| $\tau$ | Standard deviation of a normal prior or group distribution. In @sec-hierarchical it is the between-group standard deviation. The SELECT reconstructions use $\theta \sim N(0, \tau^2)$ with $\tau = 0.25$ unless stated otherwise. In @sec-survival, $\tau$ is the RMST horizon. |
+| $\mathrm{Gamma}(a_G,b_G)$ | Gamma distribution with shape $a_G$ and rate $b_G$, mean $a_G/b_G$, the conjugate prior for an event rate. The rate parameter $b_G$ is a prior exposure, measured in patient-years. |
+| $\tau$ | Standard deviation of a normal prior or group distribution. In @sec-hierarchical it is the between-group standard deviation. The SELECT reconstructions use $\theta \sim N(0, \tau^2)$ with $\tau = 0.25$ unless stated otherwise. In @sec-survival, $\tau$ is the RMST horizon. In the Gittins index of @sec-rar, $\tau$ is a stopping time. |
 | $\tau_b$ | Between-group standard deviation in the shrinkage examples of @sec-cases-alz, @sec-reanalyses-recovery, @sec-borrowing and @sec-platform. It is written $\tau$ in @sec-hierarchical and $\tau_g$ in @sec-multiplicity. |
 | $a_0$ | Power-prior weight on the historical likelihood, between 0 and 1 (@sec-borrowing-power). |
 | $\tau_c$ | Precision linking current and historical parameters in a commensurate prior (@sec-borrowing-commensurate). |
-| $\omega$ | Prior standard deviation of the adult-pediatric effect difference (@sec-borrowing-pediatric). |
-| $p^*$ | Posterior probability threshold (about 0.995) for monitoring at every second event, up to 1,270 events, in the SELECT reconstruction, calibrated by simulation so that the type I error is 0.025. In @sec-evidence, $p^\star$ is a different threshold, on $\Pr(H_1 \mid y)$ in the point-null model. |
+| $\omega$ | Prior standard deviation of the bias $b$ between the pediatric and adult effects, $b \sim N(0, \omega^2)$ (@sec-borrowing-pediatric). This $b$ is distinct from the threshold $b$. |
+| $p^*$ | Posterior probability threshold for monitoring at every second event, up to 1,270 events, in the SELECT reconstruction, calibrated by simulation so that the one-sided type I error is 0.025. In @sec-evidence, $p^\star$ is a different threshold, on $\Pr(H_1 \mid y)$ in the point-null model. |
 | $d$, $D$ | Number of events in a time-to-event trial. It plays the role of $n$, with total information $I_n \approx d/4$ for the log hazard ratio (per-event information about 1/4) under one to one allocation. In @sec-survival, $D$ is this total and $d$ is the count in one arm. |
 | $S$, $S_n$ | Accumulated score in the normal approximation, $S_n = \hat\theta_n I_n$, with $Z_n = S_n/\sqrt{I_n}$. Its mean at fixed information is $\theta I_n$. In @sec-survival, $S(t)$ is the survival function. |
-| $L_n$ | Ockham penalty of a normal prior of scale $\tau$, $L_n = \log(1 + I_n\tau^2)$. In the large-information approximation the Bayes-factor bar is $Z_n^2 \ge L_n + 2\log b$, with $Z_n > 0$ for a one-sided claim. The exact bar for the normal mixture multiplies the right side by $1 + 1/(I_n\tau^2)$ (@sec-evidence, @sec-sequential, @sec-evalues). |
+| $L_n$ | Ockham penalty of a normal prior of scale $\tau$, $L_n = \log(1 + I_n\tau^2)$. In the large-information approximation the Bayes-factor bar is $Z_n^2 \ge L_n + 2\log b$, with $Z_n > 0$ for a one-sided claim. The exact bar for this symmetric normal mixture multiplies the right side by $1 + 1/(I_n\tau^2)$ (@sec-evidence, @sec-sequential, @sec-evalues). |
 | $I_n$ | Total information after $n$ observations, $nI$. |
 | $q$ | Information relative to a normal prior, $I_n\tau^2$. |
 | $C$ | Constant in the large-information Bayes bar. In @sec-evidence the bar is $L_n + C$ with $C = 2\log(\pi_0/\pi_a)$. In @sec-power the bar is $\log n + C$, where $C$ depends on the prior odds, on the prior density at the null and on the unit in which $n$ is counted. In @sec-sequential $C$ depends only on the scale of the prior. In all three, $C = 0$ for a unit-information prior at even prior odds. |
@@ -100,6 +100,7 @@ The companion package `bayestrials` (@sec-software) uses plain-text argument nam
 | MIDD | Model-informed drug development. |
 | MTD | Maximum tolerated dose. |
 | NDA | New Drug Application. |
+| OBF | O'Brien-Fleming group sequential boundary. |
 | OC | Operating characteristics of a design (see Key terms). |
 | PDUFA | Prescription Drug User Fee Act, the statute and commitment letters under which FDA programs such as CID are run. |
 | PP | Predictive probability. |
@@ -125,7 +126,7 @@ The companion package `bayestrials` (@sec-software) uses plain-text argument nam
 
 **Effective sample size.** The prior's information expressed as an equivalent amount of data under a stated model and matching rule. The units are patients for the Beta-binomial model, events for the log hazard ratio approximation, and patient-years of effective exposure for the Gamma-Poisson model (@sec-priors, @sec-gamma-poisson).
 
-**Estimand.** The precise description of the treatment effect to be estimated: the treatment condition, the population, the variable, how intercurrent events are handled, and the population-level summary (ICH E9(R1), @sec-randomization).
+**Estimand.** The precise description of the treatment effect to be estimated: the treatment condition, the population, the variable (endpoint), how intercurrent events are handled, and the population-level summary (ICH E9(R1), @sec-randomization).
 
 **E-value.** A nonnegative statistic whose expectation under the null is at most one. A running product of nonnegative factors is a test supermartingale when each factor has conditional expectation at most one, given the preceding data, under every null distribution. By Ville's inequality, such a product allows valid decisions at any stopping time (@sec-evalues).
 
@@ -133,7 +134,7 @@ The companion package `bayestrials` (@sec-software) uses plain-text argument nam
 
 **Information fraction.** The share of the planned information accrued so far. It equals the share of patients or events only when information is proportional to those counts (@sec-sequential, @sec-predictive).
 
-**Intercurrent event.** An event after treatment starts that affects the interpretation or existence of the measurements, such as discontinuation, rescue medication or death.
+**Intercurrent event.** An event after treatment starts that affects the interpretation or existence of the measurements, such as discontinuation, rescue medication or death (ICH E9(R1), @sec-randomization).
 
 **Operating characteristics.** The frequentist behavior of a design under stated scenarios, usually found by simulation: type I error, power, expected sample size, bias (@sec-simulation).
 

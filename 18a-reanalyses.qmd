@@ -10,13 +10,13 @@ a <- reanalysis_andromeda()
 rc <- reanalysis_recovery()
 ```
 
-A trial that ends with $p = 0.09$ or $p = 0.06$ can support action, inaction or a new trial, depending on the reader's prior and on the loss attached to acting wrongly. We reanalyze four landmark trials from their published summaries. We use approximately normal likelihoods for log ratios or risk differences. For GUSTO, EOLIA and ANDROMEDA-SHOCK we compare several priors and report posterior probabilities of any benefit and of effects large enough to matter. For RECOVERY we fit a hierarchical model to the three respiratory support subgroups.
+A trial that ends with a two-sided $p = 0.09$ or $p = 0.06$ can support action, inaction or a new trial, depending on the reader's prior and on the loss attached to acting wrongly. We reanalyze four landmark trials from their published summaries. We use approximately normal likelihoods for log ratios or risk differences. For GUSTO, EOLIA and ANDROMEDA-SHOCK we compare several priors and report posterior probabilities of any benefit and of effects large enough to matter. For RECOVERY we fit a hierarchical model to the three respiratory support subgroups.
 
-The calculations use the quoted counts or intervals and the `reanalysis_` functions of the bayestrials package (one per trial, plus `reanalysis_normal()` and `reanalysis_hier()`). For the absolute risks in EOLIA we simulate from beta posteriors. Our numbers differ from those of the published Bayesian reanalyses because we use normal approximations on each trial's effect scale and simpler priors than the published ones.
+The calculations use the quoted counts or intervals and the `reanalysis_` functions of the bayestrials package (one per trial, plus `reanalysis_normal()`, `reanalysis_ratio()` and `reanalysis_hier()`). For the absolute risks in EOLIA we simulate from beta posteriors. Our numbers differ from those of the published Bayesian reanalyses because we use normal approximations on each trial's effect scale and simpler priors than the published ones.
 
 ::: {.callout-important title="Regulatory anchor"}
-- **FDA, Use of Bayesian Methodology in Clinical Trials of Drug and Biological Products (draft guidance, January 2026)** [@fda_bayesian_2026]. The draft recommends that the prior be prespecified and justified in the protocol and that sensitivity to the prior be examined. It describes a posterior probability criterion as one way to define success, and skeptical priors as one option for particular circumstances (Sections IV.A, V.A, V.C and V.F). All of this concerns a trial designed to be analyzed this way. Nothing in it turns a post hoc reanalysis of a finished trial into evidence of effectiveness. A draft, not binding.
-- **ICH E9 (1998), sections 3.4 and 5.1.** Analysis methods are fixed before the data are unblinded, and the primary analysis is the prespecified one. A reanalysis is a secondary or exploratory analysis in this sense. See @sec-regulatory.
+- FDA, Use of Bayesian Methodology in Clinical Trials of Drug and Biological Products (draft guidance, January 2026) [@fda_bayesian_2026]. The draft recommends that the prior be prespecified and justified in the protocol and that sensitivity to the prior be examined. It describes a posterior probability criterion as one way to define success, and skeptical priors as one option for particular circumstances (Sections IV.A, V.A, V.C and V.F). A post hoc reanalysis can help interpret the treatment effect. It cannot change whether the prespecified primary analysis met its success criterion. The draft is not binding.
+- ICH E9 (1998), sections 3.4 and 5.1. Analysis methods should be specified before unblinding, including in group sequential trials such as EOLIA. Only analyses planned in the protocol or its amendments can yield confirmatory results. The reanalyses here are exploratory. See @sec-regulatory.
 :::
 
 ## The normal approximation and its posterior {#sec-reanalyses-normal}
@@ -55,7 +55,8 @@ We put the prior on the risk difference itself. Pooled, the earlier trials give 
 
 ```{r}
 #| label: tbl-reanalyses-gusto
-#| tbl-cap: "GUSTO risk difference (streptokinase minus tPA) with the earlier trials GISSI-2 and ISIS-3 at weight $w$. Difference model: normal prior on the risk difference. Arm model (Brophy and Joseph): beta priors on each arm's mortality; it approximates their mortality probabilities."
+#| tbl-colwidths: [20,14,14,16,18,18]
+#| tbl-cap: "GUSTO risk difference (streptokinase minus tPA) with the earlier trials GISSI-2 and ISIS-3 at weight $w$. Difference model: normal prior on the risk difference. Arm model (Brophy and Joseph): beta priors on each arm's mortality; it approximates the probabilities in their Table 2."
 g2 <- data.frame(Prior = sub("w = ([0-9.]+)", "$w = \\1$", g$prior),
                  `Posterior mean` = fmt(g$post_mean, 4),
                  `Pr(effect > 0)` = fmt(g$p_benefit, 3),
@@ -72,7 +73,7 @@ On the difference scale, tPA very probably lowers mortality whatever the weight:
 
 ## EOLIA: probable benefit after a nonsignificant primary analysis {#sec-reanalyses-eolia}
 
-EOLIA [@combes2018] assigned 249 patients with very severe acute respiratory distress syndrome at random to one of two treatments: early venovenous extracorporeal membrane oxygenation (ECMO), or conventional lung-protective ventilation, with rescue ECMO allowed in the control arm. Sixty-day mortality was 35 percent (44 of 124) with ECMO and 46 percent (57 of 125) in the control arm, a relative risk of 0.76 with 95 percent interval 0.55 to 1.04 and $p = 0.09$. Thirty-five control patients (28 percent) crossed over to ECMO, and 20 of them died. The trial was widely reported as negative. The design was group sequential with a two-sided triangular test (@sec-ch10-families) and interim analyses after every 60 randomized participants, up to a maximum of 331. The trial stopped for futility at the fourth interim analysis [@combes2018, Methods].[^re-eolia]
+EOLIA [@combes2018] assigned 249 patients with very severe acute respiratory distress syndrome (ARDS) at random to one of two treatments: early venovenous extracorporeal membrane oxygenation (ECMO), or conventional lung-protective ventilation, with rescue ECMO allowed in the control arm. Sixty-day mortality was 35 percent (44 of 124) with ECMO and 46 percent (57 of 125) in the control arm, a relative risk of 0.76 with 95 percent interval 0.55 to 1.04 and $p = 0.09$. Thirty-five control patients (28 percent) crossed over to ECMO, and 20 of them died. The trial was widely reported as negative. The design was group sequential with a two-sided triangular test (@sec-ch10-families) and interim analyses after every 60 randomized participants, up to a maximum of 331. The trial stopped for futility at the fourth interim analysis [@combes2018, Methods].[^re-eolia]
 
 [^re-eolia]: The sample size assumed 60-day mortality of 60 percent with conventional care and 40 percent with ECMO, with 80 percent power at a two-sided level of 0.05. That is a relative risk of 0.67, the center of the enthusiastic prior below.
 
@@ -80,7 +81,7 @@ EOLIA [@combes2018] assigned 249 patients with very severe acute respiratory dis
 
 @goligher2018 carried out the published Bayesian reanalysis. Under a minimally informative prior they reported a posterior relative risk of 0.78 (95 percent credible interval 0.56 to 1.04). The posterior probability was 96 percent for any mortality reduction, 18 percent for a relative risk below 0.67, and 92 percent for an absolute risk reduction of at least 2 percentage points. For a reduction of at least 20 points, the design's absolute target, the probability was 2 percent under this prior and at most 4 percent under any of their priors. Across their other priors (moderately enthusiastic, strongly skeptical, and one built from earlier studies) the probability of benefit ranged from 88 to 99 percent.
 
-Our own calculation uses the counts, so $\log \widehat{RR} = \log(0.355/0.456) =$ `r fmt(log((44/124)/(57/125)), 3)` with $s^2 = 1/44 - 1/124 + 1/57 - 1/125 =$ `r fmt(1/44 - 1/124 + 1/57 - 1/125, 4)`, $s =$ `r fmt(sqrt(1/44 - 1/124 + 1/57 - 1/125), 3)`. The counts give a relative risk of `r fmt(e$post_ratio[1], 3)`, a little different from the published 0.76, which equals the ratio of the rounded percentages, 35 to 46. The four priors are normal on the log relative risk and are listed in @tbl-reanalyses-eolia-priors, and @tbl-reanalyses-eolia gives the posteriors.
+Our own calculation uses the counts, so $\log \widehat{RR} = \log(44/124) - \log(57/125) =$ `r fmt(log((44/124)/(57/125)), 3)` with $s^2 = 1/44 - 1/124 + 1/57 - 1/125 =$ `r fmt(1/44 - 1/124 + 1/57 - 1/125, 4)`, $s =$ `r fmt(sqrt(1/44 - 1/124 + 1/57 - 1/125), 3)`. The counts give an unadjusted relative risk of `r fmt(e$post_ratio[1], 3)`. Combes and colleagues adjusted the relative risk for the triangular test and reported 0.76 [@combes2018, Table 2]. The four priors are normal on the log relative risk and are listed in @tbl-reanalyses-eolia-priors, and @tbl-reanalyses-eolia gives the posteriors.
 
 ```{r}
 #| label: tbl-reanalyses-eolia-priors
@@ -126,7 +127,7 @@ The reported interval gives $\log \widehat{HR} =$ `r fmt(log(0.75), 3)` and $s =
 
 ```{r}
 #| label: tbl-reanalyses-andromeda
-#| tbl-cap: "ANDROMEDA-SHOCK: posterior median hazard ratio for death under five normal priors on the log hazard ratio (our hazard-ratio calculation, not Zampieri et al.'s odds-ratio analysis). Prior means and SDs: flat, none; neutral, mean 0, SD 0.35; skeptical, mean 0, SD 0.15; pessimistic, mean log 1.1, SD 0.15; optimistic, mean log 0.8, SD 0.20."
+#| tbl-cap: "ANDROMEDA-SHOCK: posterior median hazard ratio for death under a flat prior and four normal priors on the log hazard ratio (our hazard-ratio calculation, not Zampieri et al.'s odds-ratio analysis). Prior means and SDs: flat, none; neutral, mean 0, SD 0.35; skeptical, mean 0, SD 0.15; pessimistic, mean log 1.1, SD 0.15; optimistic, mean log 0.8, SD 0.20."
 a2 <- data.frame(Prior = sub("s0 = ([0-9.]+)", "$s_0 = \\1$", a$prior),
                  `Posterior HR` = fmt(a$post_ratio, 2),
                  `Pr(HR < 1)` = fmt(a$p_benefit, 2),
@@ -144,7 +145,7 @@ The later ANDROMEDA-SHOCK-2 trial compared a personalized capillary refill proto
 
 ## RECOVERY: subgroups and shrinkage {#sec-reanalyses-recovery}
 
-The dexamethasone comparison in RECOVERY [@recovery_dexamethasone_2021] assigned hospitalized patients with Covid-19 at random to dexamethasone 6 mg once daily for up to ten days, or to usual care. Twenty-eight-day mortality was 22.9 percent (482 of 2,104) on dexamethasone and 25.7 percent (1,110 of 4,321) on usual care, an age-adjusted rate ratio of 0.83 with 95 percent interval 0.75 to 0.93. All rate ratios here are age-adjusted.
+The dexamethasone comparison in RECOVERY [@recovery_dexamethasone_2021] assigned hospitalized patients with Covid-19 at random to dexamethasone 6 mg once daily for up to ten days, or to usual care. Twenty-eight-day mortality was 22.9 percent (482 of 2,104) on dexamethasone and 25.7 percent (1,110 of 4,321) on usual care, an age-adjusted rate ratio of 0.83 with 95 percent interval 0.75 to 0.93. All rate ratios here are age-adjusted. In @tbl-reanalyses-recovery, "Oxygen only" means patients who were receiving oxygen, including by noninvasive ventilation, but not invasive mechanical ventilation at randomization.
 
 ```{r}
 #| label: reanalyses-recovery-tau
@@ -159,7 +160,7 @@ tmean <- function(h) h$tau_mean
 ```{r}
 #| label: tbl-reanalyses-recovery
 #| tbl-colwidths: [17,21,24,11,13,14]
-#| tbl-cap: "RECOVERY dexamethasone by respiratory support: 28-day mortality (dexamethasone vs usual care), published age-adjusted rate ratios and the hierarchical posterior (flat prior on the common mean, uniform prior on $\\tau_b$ over (0, 1])."
+#| tbl-cap: "RECOVERY dexamethasone by respiratory support: 28-day mortality (dexamethasone vs usual care), published age-adjusted rate ratios (95 percent confidence intervals) and the hierarchical posterior (flat prior on the common mean, uniform prior on $\\tau_b$ over (0, 1]). Shrunk RR: exponential of the posterior mean of the log rate ratio."
 mort <- c("29.3% vs 41.4%", "23.3% vs 26.2%", "17.8% vs 14.0%")
 pub <- sprintf("%.2f (%.2f to %.2f)", rr, lo, hi)
 r2 <- data.frame(Stratum = rc$stratum, Mortality = mort, `Published RR` = pub,
@@ -186,9 +187,9 @@ Clinicians concluded that patients on oxygen or ventilation should be treated an
 
 In EOLIA and ANDROMEDA-SHOCK the primary test did not reject the null. That is not evidence that the treatments are equivalent, and the intervals (0.55 to 1.04 and 0.55 to 1.02) already showed that sizeable benefits were compatible with the data. A posterior adds the probability that the effect exceeds a chosen threshold, conditional on the prior. It should be read next to the estimate, the interval and the result of the primary test.
 
-A trial can stop for futility although the probability of some benefit is high. EOLIA stopped at its fourth analysis, after 240 patients, when the lower boundary of its triangular design was crossed [@combes2018].[^re-fut] Boundary rules and predictive-probability rules are both tied to the trial's success criterion, but only a predictive rule directly computes the probability of meeting it.
+A trial can stop for futility although the probability of some benefit is high. EOLIA stopped at its fourth analysis, after 240 patients, when the futility boundary of its two-sided triangular design was crossed [@combes2018].[^re-fut] Boundary rules and predictive-probability rules are both tied to the trial's success criterion, but only a predictive rule directly computes the probability of meeting it.
 
-[^re-fut]: The lower boundary of a triangular test is a futility boundary on the efficacy statistic, and the design is explained in @sec-sequential. Predictive-probability futility rules are explained in @sec-predictive.
+[^re-fut]: The triangular test and its boundaries are explained in @sec-ch10-families. Predictive-probability futility rules are explained in @sec-predictive.
 
 In each case the action depends on more than the posterior: on the cost of tPA, the burden of ECMO, the convenience of capillary refill and the possible harm of steroids in patients who do not need oxygen. A utility is needed to turn the probabilities into a choice (@sec-decision).
 
@@ -202,11 +203,11 @@ A flat prior on the log scale is not neutral on the absolute scale (@sec-priors-
 
 ### The regulator's view
 
-The FDA Bayesian draft [@fda_bayesian_2026] is written for a trial that is designed to be Bayesian. It asks for a prespecified prior, a prespecified success criterion, for example of the form $\Pr(\delta > a \mid \text{data}) > c$, and simulation of operating characteristics. For trials with an overall frequentist analysis plan it notes that the success criteria almost always keep the familywise type I error rate at or below 0.025 one-sided. It allows direct interpretation of the posterior probability and decision-theoretic criteria. It does not describe a post hoc reanalysis as substantial evidence, and nothing in it says that a posterior probability of 0.9 computed after a negative primary analysis makes that analysis positive. Our own reading, which the draft does not state, is that a reanalysis is useful to a sponsor planning the next trial, to a guideline committee weighing a decision and to a hospital choosing a practice, but does not substitute for the prespecified analysis in a regulatory submission. The substantial-evidence standard is in the statute (@sec-regulatory).
+The FDA Bayesian draft [@fda_bayesian_2026] is written for a trial that is designed to be Bayesian. It asks for a prespecified prior, a prespecified success criterion, for example of the form $\Pr(\theta > a \mid \text{data}) > c$, and simulation of operating characteristics. For trials with an overall frequentist analysis plan it notes that the success criteria almost always keep the familywise type I error rate at or below 0.025 one-sided. It allows direct interpretation of the posterior probability and decision-theoretic criteria. It does not describe a post hoc reanalysis as substantial evidence, and nothing in it says that a posterior probability of 0.9 computed after a negative primary analysis makes that analysis positive. Our own reading, which the draft does not state, is that a reanalysis is useful to a sponsor planning the next trial, to a guideline committee weighing a decision and to a hospital choosing a practice, but does not substitute for the prespecified analysis in a regulatory submission. The substantial-evidence standard is in the statute (@sec-regulatory).
 
 ### A reanalysis is not a new trial
 
-Reanalysis cannot add patients, repair design flaws such as open-label assessment or crossover, or change the original trial's probability of rejecting a null effect. A strongly positive posterior after a negative trial is therefore a reason to run a confirmatory trial, designed around the effect sizes the reanalysis found plausible and with the priors written in the protocol. After EOLIA, the posterior made some benefit probable, but it could not by itself settle whether a hospital should adopt ECMO.
+Reanalysis cannot add patients or change the result of the prespecified primary test, and any bias from open-label assessment can persist. In EOLIA, the randomized comparison was early ECMO against conventional care that allowed rescue ECMO; the effect of early ECMO against care without rescue ECMO can be estimated only under additional assumptions. A strongly positive posterior after a negative trial is therefore a reason to run a confirmatory trial, designed around the effect sizes the reanalysis found plausible and with the priors written in the protocol. After EOLIA, the posterior made some benefit probable, but it could not by itself settle whether a hospital should adopt ECMO.
 
 ### The case for reanalysis and its critics {#sec-reanalyses-critics}
 
@@ -232,7 +233,7 @@ A reanalysis is weak evidence when its priors and its trials were chosen after t
 
 1. Derive @eq-re-post by completing the square, and show that a prior with $s_0 = s$ contributes as much information as the trial.
 2. For EOLIA, find the prior standard deviation $s_0$, centered at no effect, for which $\Pr(RR<1 \mid \text{data}) = 0.8$. Would anyone in the field have held a prior that skeptical?
-3. Repeat the GUSTO analysis on the relative risk scale. Does the conclusion about the one percentage point threshold change?
-4. For ANDROMEDA-SHOCK, take 28-day mortality of 0.434 under lactate-guided resuscitation and treat the hazard ratio as a risk ratio applied to it (a stated approximation). Suppose capillary refill monitoring saves a laboratory cost worth the equivalent of 0.002 deaths per patient. Under the skeptical prior, compute the expected net benefit of capillary refill in deaths per patient, using the posterior mean of the hazard ratio, and say how the answer changes with the approximation.
+3. Repeat the GUSTO analysis on the relative risk scale, converting the one percentage point threshold to a relative risk at the observed streptokinase mortality, 1473/20173. Does the conclusion about that threshold change?
+4. For ANDROMEDA-SHOCK, take 28-day mortality of 0.434 under lactate-guided resuscitation and treat the hazard ratio as a risk ratio applied to it (a stated approximation). Suppose capillary refill monitoring saves a laboratory cost worth the equivalent of 0.002 deaths per patient. Under the skeptical prior, compute the expected net benefit of capillary refill in deaths per patient, using the posterior mean of the hazard ratio. Then assume proportional hazards, so that mortality with capillary refill is $1 - (1 - 0.434)^{HR}$, average it over the posterior of $HR$, and recompute the expected net benefit. How much does the answer change?
 5. In RECOVERY, put a half-normal prior with scale 0.1 on $\tau_b$ instead of the uniform prior. How much do the shrunk estimates move, and what does that say about the prior's influence with three strata?
 6. A trial reports $HR = 0.85$ with interval 0.70 to 1.03. Construct the skeptical prior that makes the posterior probability of $HR < 0.9$ exactly one half.

@@ -26,7 +26,7 @@ The **likelihood** is a second histogram: for each value of $\theta$, the probab
 
 ```{r}
 #| label: fig-bayes-grid
-#| fig-cap: "Bayes' rule on a grid of ten-percent steps for the coin, with the Beta(2, 2) prior. Top: 7 heads in 10 tosses. Bottom: 70 heads in 100 tosses. In each row the prior times the likelihood, each rescaled to sum to one, gives the posterior. The likelihood sharpens with more data and the prior's influence fades."
+#| fig-cap: "Bayes' rule on a grid of ten-percent steps for the coin, with the Beta(2, 2) prior. Top: 7 heads in 10 tosses. Bottom: 70 heads in 100 tosses. In each row the prior and the likelihood are each rescaled to sum to one, and the posterior is their product rescaled to sum to one. The likelihood sharpens with more data and the prior's influence fades."
 #| fig-width: 7
 #| fig-height: 4.2
 #| out-width: "100%"
@@ -36,8 +36,9 @@ grid_row <- function(theta, prior, h, n, lab, w = 0.07) {
   g <- grid_update(theta, prior, dbinom(h, n, theta))
   bar <- function(y, t, ylab = NULL) ggplot(data.frame(theta, y), aes(theta, y)) + geom_col(fill = "#1B9E77", width = w) +
     scale_x_continuous(breaks = seq(0, 1, 0.2)) + labs(x = expression(theta), y = ylab, title = t) + theme_minimal(base_size = 10)
-  sym <- function(s) ggplot() + annotate("text", 0, 0, label = s, size = 9) + theme_void()
-  bar(g$prior, "Prior", lab) + sym("x") + bar(g$likelihood, "Likelihood") + sym("=") + bar(g$posterior, "Posterior") +
+  sym <- function(s) ggplot() + annotate("text", 0, 0, label = s, size = 9, parse = TRUE) + theme_void()
+  rescale <- ggplot() + annotate("segment", x = -0.45, xend = 0.45, y = 0, yend = 0, arrow = arrow(length = grid::unit(2, "mm"))) + annotate("text", 0, 0.3, label = "rescale", size = 2.2) + coord_cartesian(xlim = c(-0.5, 0.5), ylim = c(-1, 1), clip = "off") + theme_void()
+  bar(g$prior, "Prior", lab) + sym("'' %*% ''") + bar(g$likelihood, "Likelihood") + rescale + bar(g$posterior, "Posterior") +
     plot_layout(widths = c(4, 0.7, 4, 0.7, 4))
 }
 grid_row(theta, prior, 7, 10, "7 of 10") / grid_row(theta, prior, 70, 100, "70 of 100")
@@ -53,7 +54,7 @@ A single-arm phase 2 trial treats 20 patients and 9 respond. Let $\theta$ be the
 
 ```{r}
 #| label: fig-bayes-grid-response
-#| fig-cap: "Bayes' rule on a grid of five-percent steps for a response rate: prior centered at 0.30, and 9 responders among 20 patients. The posterior lies between the prior center and the observed 45%."
+#| fig-cap: "Bayes' rule on a grid of five-percent steps for a response rate: prior centered at 0.30, and 9 responders among 20 patients. The posterior mean lies between the prior center and the observed 45%."
 #| fig-width: 7
 #| fig-height: 2.3
 #| out-width: "100%"
@@ -101,11 +102,11 @@ knitr::kable(data.frame(
   digits = 4, align = "lr")
 ```
 
-A patient with a positive test has about a `r round(100 * ppv)`% chance of having the disease (@tbl-bayes-diagnostic), not 90%. The first figure is the positive predictive value. The test is good, but the disease is rare, so most positives come from the large healthy group. In a trial the calculation is the same, but the unknown is a continuous quantity, such as the response rate or the log hazard ratio, and the prior is a distribution over its possible values instead of a single prevalence.
+A patient with a positive test has about a `r round(100 * ppv)`% chance of having the disease (@tbl-bayes-diagnostic), not 90%. This probability is the positive predictive value of the test. The test is good, but the disease is rare, so most positives come from the large healthy group. In a trial the calculation is the same, but the unknown is a continuous quantity, such as the response rate or the log hazard ratio, and the prior is a distribution over its possible values instead of a single prevalence.
 
 ## Exchangeability and de Finetti, informally {#sec-exchangeability}
 
-A trial analysis nearly always begins with the sentence "patients' outcomes are independent and identically distributed with response probability $\theta$." This is a good model when $\theta$ is treated as a fixed unknown constant, because the outcomes are independent given $\theta$. In a Bayesian analysis $\theta$ has a distribution, and the model then says something different about outcomes we have not yet seen.
+For a binary endpoint in one arm, suppose that patients' outcomes are independent Bernoulli draws given a common response probability $\theta$. This conditional independence is an assumption about how the outcomes arise, and we make it for the thumbtack tosses below as well.
 
 Consider a thumbtack tossed repeatedly, with $y_i = 1$ if it lands point up. If we knew the probability $\theta$ of landing point up, the tosses would be independent: the first result would tell us nothing about the second. But we do not know $\theta$. After 500 tosses with 499 point up, nobody believes the next toss is as uncertain as the first one was. The tosses are independent only given $\theta$, and in a trial $\theta$ is unknown. Once $\theta$ is given a distribution and integrated out, the tosses are no longer independent. The same applies to patients: ten consecutive responders in an arm tell us something about the next patient, because they tell us about the arm's response rate.
 
@@ -121,14 +122,14 @@ The joint probability of the data is a mixture, over the unknown response rate, 
 
 - The model "responses are Bernoulli($\theta$) given $\theta$" and the prior on $\theta$ come together. A protocol that specifies a likelihood without a prior has specified half of a Bayesian model. The traditional protocol does this and uses the sampling distribution for the rest of the analysis.
 - If patients enrolled in the first year are systematically different from those enrolled later, or the sites differ, the order does matter. Modeling time trends, site effects and covariates relaxes the assumption to "exchangeable within strata." We make the same judgment when we borrow information in @sec-borrowing.
-- Randomization (@sec-randomization) makes treatment assignment independent of prognosis and potential outcomes. The response model separately assumes exchangeability within each arm, or within specified covariate strata.
+- Under randomization (@sec-randomization), each patient's treatment assignment is independent of that patient's prognosis and potential outcomes given the covariates and trial history used to set the assignment probabilities. The response model separately assumes exchangeability within each arm, or within specified covariate strata.
 
 
 ## From the grid to the Beta family {#sec-beta}
 
-In this and the following sections $\theta$ is the success probability of a single arm, which the two-group sections call $p_j$. The same ideas can be tried with a coin in the prior-and-posterior module of the book's companion online lab (<https://vsokolov.org/bayesian_trials_lab/01-prior-posterior.html>, described in the Preface).
+In the Beta-binomial sections that follow, $\theta$ is the success probability of a single arm, which the two-group sections call $p_j$; @sec-normal-normal uses $\theta$ for the negative log hazard ratio. The same ideas can be tried with a coin in the prior-and-posterior module of the book's companion online lab (<https://vsokolov.org/bayesian_trials_lab/01-prior-posterior.html>, described in the Preface).
 
-The convenient family of priors for a probability is the **Beta distribution**, $\theta \sim \mathrm{Beta}(a, b)$, with density proportional to $\theta^{a-1}(1-\theta)^{b-1}$ on $[0,1]$. Its mean is $a/(a+b)$. $\mathrm{Beta}(1,1)$ is the flat distribution on $[0,1]$: every value of $\theta$ is equally believable. $\mathrm{Beta}(2,2)$ is a gentle bell centered at one half. Larger $a$ and $b$ give narrower bells, as @fig-beta-family shows.
+The convenient family of priors for a probability is the **Beta distribution**, $\theta \sim \mathrm{Beta}(a, b)$, with density proportional to $\theta^{a-1}(1-\theta)^{b-1}$ on $[0,1]$. Its mean is $a/(a+b)$. $\mathrm{Beta}(1,1)$ is the flat distribution on $[0,1]$: every value of $\theta$ is equally believable. $\mathrm{Beta}(2,2)$ is a gentle bell centered at one half. At a fixed mean, increasing $a+b$ reduces the variance, as the $\mathrm{Beta}(3,7)$ and $\mathrm{Beta}(30,70)$ curves in @fig-beta-family show.
 
 ```{r}
 #| label: fig-beta-family
@@ -153,7 +154,7 @@ A prior is called **conjugate** to the likelihood when, as here, the posterior b
 
 ```{r}
 #| label: tbl-bayes-beta-coin
-#| tbl-colwidths: [31,16,20,20,13]
+#| tbl-colwidths: [30,15,16,20,19]
 #| echo: true
 #| tbl-cap: "Beta posteriors for the coin (7 heads in 10 tosses) under a Beta(2, 2) prior and a flat prior, and for the ECMO trial (11 of 11 survivors) under a flat prior."
 post <- beta_post(7, 10, 2, 2) # prior Beta(2, 2), 7 heads in 10 tosses
@@ -226,7 +227,7 @@ Analyze each arm on its own. The prior for an arm's dumping rate is $\mathrm{Bet
 
 ```{r}
 #| label: tbl-bayes-ulcer
-#| tbl-colwidths: [14,11,13,13,17,13,19]
+#| tbl-colwidths: [19,11,10,11,17,12,20]
 #| echo: true
 #| tbl-cap: "Dumping syndrome by operation (Grizzle, Starmer and Koch 1969): each operation analyzed on its own with a Beta(1, 1) prior on its dumping rate."
 ul <- ulcer
@@ -242,7 +243,7 @@ knitr::kable(data.frame(ul$op, ul$n, ul$dumping, 100 * ul$dumping / ul$n,
 
 ```{r}
 #| label: fig-bayes-ulcer
-#| fig-cap: "Posterior distribution of the dumping rate for each of the four operations, each analyzed on its own with a Beta(1, 1) prior. The curves overlap because the rates are close relative to their posterior uncertainty."
+#| fig-cap: "Posterior distribution of the dumping rate for each of the four operations, each analyzed on its own with a Beta(1, 1) prior. The curves for drainage and 25% resection overlap heavily, as do those for 50% and 75% resection. The two pairs overlap less."
 #| fig-width: 5.5
 #| fig-height: 2.6
 gg <- seq(0.2, 0.7, length.out = 400)
@@ -256,9 +257,9 @@ The dumping rate rises from `r sprintf("%.1f", 100 * ul$dumping[1] / ul$n[1])`% 
 
 ## A vaccine trial: BNT162b2 {#sec-bayes-bnt}
 
-The statistical analysis plan for the phase 2/3 trial of the BNT162b2 mRNA vaccine [@pfizer_sap_2020, Section 7.1 and Appendix 2] conditions on the total number of first COVID-19 cases $s$, of whom $s_1$ occur in the vaccine arm. (The document at the cited ClinicalTrials.gov address is version 10, dated 7 October 2022, and is not an archived 2020 version.) With equal allocation and equal follow-up, a case falls in the vaccine arm with probability $p = (1 - \mathrm{VE})/(2 - \mathrm{VE})$, where VE is the vaccine efficacy, one minus the ratio of incidence rates. Then $s_1 \mid s \sim \mathrm{Binomial}(s, p)$, which is the Beta-binomial model with cases in place of coin tosses. The plan's prior is $p \sim \mathrm{Beta}(0.700102, 1)$. Its mean, $0.4118$, is the value of $p$ at VE $= 30\%$, the efficacy margin. Its effective sample size is $a + b = 1.7$ cases, so it carries almost no weight.
+The statistical analysis plan for the phase 2/3 trial of the BNT162b2 mRNA vaccine [@pfizer_sap_2020, Section 7.1 and Appendix 2] conditions on the total number of first COVID-19 cases $s$, of whom $s_1$ occur in the vaccine arm. (The document at the cited ClinicalTrials.gov address is version 10, dated 7 October 2022, and is not an archived 2020 version.) One way to obtain the conditional model is to assume independent Poisson case counts with means $\lambda_1 T_1$ for vaccine and $\lambda_0 T_0$ for placebo, where $\lambda_j$ is the incidence rate and $T_j$ the total surveillance time in arm $j$. Then $s_1 \mid s,p \sim \mathrm{Binomial}(s,p)$ with $p = \lambda_1 T_1/(\lambda_1 T_1 + \lambda_0 T_0)$. For this calculation we take $T_1 = T_0$, giving $p = (1 - \mathrm{VE})/(2 - \mathrm{VE})$, where vaccine efficacy is $\mathrm{VE} = 1 - \lambda_1/\lambda_0$. The plan's prior is $p \sim \mathrm{Beta}(0.700102, 1)$. Its mean, $0.4118$, is the value of $p$ at VE $= 30\%$, the success margin. Its effective sample size is $a + b = 1.7$ cases, so it carries almost no weight.
 
-Efficacy is declared if $\Pr(\mathrm{VE} > 30\% \mid \text{data}) > 0.986$ at the final analysis, and if this probability exceeds $0.995$ at an interim analysis. The plan states that these thresholds were calibrated so that the overall one-sided type I error is $2.5\%$. Among participants without evidence of previous infection, the trial reported $8$ cases with onset at least 7 days after the second dose in the vaccine group against $162$ in the placebo group [@polack2020bnt], so $s = 170$ and $s_1 = 8$, and the posterior is $\mathrm{Beta}(0.700102 + 8,\; 1 + 162)$. @fig-bnt-ve shows the prior and the posterior on the VE scale.
+Efficacy is declared if $\Pr(\mathrm{VE} > 30\% \mid \text{data}) > 0.986$ at the final analysis, and if this probability exceeds $0.995$ at an interim analysis. The plan states that these thresholds were calibrated to control the overall one-sided type I error at $2.5\%$. Among participants without evidence of previous infection, the trial reported $8$ cases with onset at least 7 days after the second dose in the vaccine group against $162$ in the placebo group [@polack2020bnt], so $s = 170$ and $s_1 = 8$, and the posterior is $\mathrm{Beta}(0.700102 + 8,\; 1 + 162)$. @fig-bnt-ve shows the prior and the posterior on the VE scale.
 
 ```{r}
 #| label: fig-bnt-ve
@@ -289,7 +290,7 @@ The posterior probability that VE exceeds 30% is $1 - `r e <- floor(log10(pr_fai
 
 ## One toxicity in six patients {#sec-bayes-33}
 
-In the traditional 3+3 dose-finding design, a dose is declared acceptable after at most one of six patients has a dose-limiting toxicity, a side effect severe enough to bar a higher dose. The Beta-binomial model applies to the toxicity rate at that dose. Take a Jeffreys prior, $\mathrm{Beta}(0.5, 0.5)$, a standard prior that favors neither low nor high rates. After 1 toxicity in 6 patients the posterior is $\mathrm{Beta}(1.5, 5.5)$ (@fig-bayes-33).
+In the traditional 3+3 dose-finding design (@sec-dose-33), escalation beyond a dose is allowed when none of the first three patients, or at most one of six, has a dose-limiting toxicity, a prespecified adverse event within a prespecified assessment window. The Beta-binomial model applies to the toxicity rate at that dose. Take a Jeffreys prior, $\mathrm{Beta}(0.5, 0.5)$, a standard reference prior that is symmetric about one half but puts more weight near 0 and 1 than in the middle. After 1 toxicity in 6 patients the posterior is $\mathrm{Beta}(1.5, 5.5)$ (@fig-bayes-33).
 
 ```{r}
 #| label: fig-bayes-33
@@ -382,7 +383,7 @@ knitr::kable(data.frame(Quantity = c("z statistic", "One-sided p-value",
 
 ```{r}
 #| label: fig-two-arm
-#| fig-cap: "Posterior distributions after 30/100 and 45/100 responders with flat priors (left), and the posterior of the difference $p_1 - p_0$ (right). The area to the right of the vertical line at zero is $\\Pr(p_1 > p_0 \\mid \\text{data})$."
+#| fig-cap: "Posterior distributions after 30/100 and 45/100 responders with flat priors (left), and a Monte Carlo histogram of the posterior difference $p_1 - p_0$ (right). The area to the right of the vertical line at zero estimates $\\Pr(p_1 > p_0 \\mid \\text{data})$."
 #| fig-width: 7
 #| fig-height: 2.8
 #| out-width: "100%"
@@ -392,16 +393,16 @@ dens <- data.frame(x = rep(grid, 2), y = c(dbeta(grid, 31, 71), dbeta(grid, 46, 
                    arm = rep(c("control, Beta(31, 71)", "treatment, Beta(46, 56)"), each = 500))
 g1 <- ggplot(dens, aes(x, y, colour = arm, linetype = arm)) + geom_line() + scale_colour_brewer(palette = "Dark2") + scale_linetype_manual(values = c("dashed", "solid")) +
   labs(x = "response probability", y = NULL, colour = NULL, linetype = NULL) + theme_minimal(base_size = 10) +
-  theme(axis.text.y = element_blank(), legend.position = "bottom")
+  theme(axis.text.y = element_blank(), legend.position = "bottom") + coord_cartesian(xlim = c(0.1, 0.7))
 g2 <- ggplot(data.frame(d = diff), aes(d)) + geom_histogram(aes(y = after_stat(density), fill = after_stat(x > 0)), binwidth = 0.005, boundary = 0) +
   geom_vline(xintercept = 0) + scale_fill_manual(values = c("grey70", "#1B9E77"), guide = "none") +
-  labs(x = "p1 - p0", y = NULL) + theme_minimal(base_size = 10) + theme(axis.text.y = element_blank())
+  labs(x = expression(p[1] - p[0]), y = NULL) + theme_minimal(base_size = 10) + theme(axis.text.y = element_blank())
 g1 + g2
 ```
 
 The posterior probability that the treatment's response rate exceeds the control's is $\Pr(p_1 > p_0 \mid y)$ = `r sprintf("%.4f", sup())` by numerical integration (@tbl-bayes-two-arm, @fig-two-arm). The Monte Carlo estimate with 200,000 draws is within 0.001 of it. The one-sided p-value is `r sprintf("%.4f", p_one)`, and one minus it is `r sprintf("%.4f", 1 - p_one)`. The two numbers are close because in this problem they are nearly the same calculation (@sec-agree).
 
-The posterior probability that the effect exceeds 5 percentage points is `r sprintf("%.3f", sup(0.05))`, and that it exceeds 10 points is `r sprintf("%.3f", sup(0.10))`. These are the quantities that enter a success criterion of the form $\Pr(\delta > a \mid \text{data}) > c$ used in the FDA draft (Section IV.A), where $a$ is the smallest benefit worth having and $c$ is a prespecified probability. @sec-evidence treats such criteria, and @sec-simulation shows how $c$ is chosen to give the design a prespecified type I error. The success rule of the BNT162b2 trial (@sec-bayes-bnt) has this form. So does that of REMAP-CAP, which declared efficacy if the posterior probability of benefit exceeded 99% (@sec-bayes-practice).
+The posterior probability that the effect exceeds 5 percentage points is `r sprintf("%.3f", sup(0.05))`, and that it exceeds 10 points is `r sprintf("%.3f", sup(0.10))`. These are the quantities that enter a success criterion of the form $\Pr(\delta > a \mid \text{data}) > c$ used in the FDA draft (Section IV.A), where $a$ is an effect threshold (zero for superiority, or the smallest benefit worth having) and $c$ is a prespecified probability. @sec-evidence treats such criteria, and @sec-simulation shows how $c$ is chosen to give the design a prespecified type I error. The success rule of the BNT162b2 trial (@sec-bayes-bnt) has this form. So does that of REMAP-CAP, which declared efficacy if the posterior probability of benefit exceeded 99% (@sec-bayes-practice).
 
 ### The two analyses side by side
 
@@ -410,7 +411,7 @@ The posterior probability that the effect exceeds 5 percentage points is `r spri
 | | Traditional | Bayesian (flat prior) |
 |-----------------------|--------------------------------|---------------------------------------------|
 | Unknown | $p_1 - p_0$, a fixed number | $p_1 - p_0$, described by a distribution |
-| Input | likelihood | likelihood and prior |
+| Input | sampling distribution of the estimate | likelihood and prior |
 | Main output | estimate, 95% CI, one-sided p | posterior distribution, credible interval, $\Pr(p_1 > p_0 \mid y)$ |
 | Probability statement is about | the procedure, over repeated trials | the parameter, given these data |
 | Result here | $\hat d = `r sprintf("%.2f", (x1 - x0) / n)`$, CI `r sprintf("(%.3f, %.3f)", ci$lower, ci$upper)`, $p = `r sprintf("%.3f", p_one)`$ | mean `r sprintf("%.3f", mean(diff))`, 95% CrI `r sprintf("(%.3f, %.3f)", quantile(diff, 0.025), quantile(diff, 0.975))`, $\Pr = `r sprintf("%.4f", sup())`$ |
@@ -427,7 +428,7 @@ $$
 \Pr(p_1 - p_0 > 0 \mid y) \approx \Phi\!\left(\frac{\hat d}{s}\right) = 1 - \Phi\!\left(-\frac{\hat d}{s}\right).
 $$
 
-The one-sided p-value for testing $H_0: p_1 \le p_0$ is $1 - \Phi(\hat d / s_0)$, with $s_0$ the standard error under the null. If $s \approx s_0$ the p-value is $1 - \Phi(\hat d / s)$, and so $1 - p \approx \Phi(\hat d/s)$. The two expressions differ only in the standard error, pooled in one and unpooled in the other. The exact posterior probability differs a little from both, because the flat priors pull the posterior mean slightly toward zero and the Beta is somewhat skewed. The match depends on a flat prior and a nearly normal likelihood. It fails when the prior is informative, when the sample is small or when the response rates are near 0 or 1.
+The one-sided p-value for testing $H_0: p_1 \le p_0$ is $1 - \Phi(\hat d / s_0)$, with $s_0$ the standard error under the null. If $s \approx s_0$ the p-value is $1 - \Phi(\hat d / s)$, and so $1 - p \approx \Phi(\hat d/s)$. The two expressions differ only in the standard error, pooled in one and unpooled in the other. The exact posterior probability differs a little from both, because the flat priors pull the posterior mean slightly toward zero and the Beta is somewhat skewed. The approximation works well when the likelihood is nearly normal, the prior varies little over the range supported by the data and $s$ and $s_0$ are close. The agreement can deteriorate when the prior is influential, the sample is small or the response rates are near 0 or 1.
 
 ```{r}
 #| include: false
@@ -440,7 +441,7 @@ gap <- abs((1 - pvals) - post)
 
 Across 500 simulated trials with 100 patients per arm and true rates 0.45 and 0.30, the largest gap between $1 - p$ and the flat-prior posterior probability (computed exactly) is `r sprintf("%.3f", max(gap))`, and the average gap is `r sprintf("%.4f", mean(gap))`.
 
-The two numbers are close but mean different things. The p-value is a statement about the data under the null, and $\Pr(p_1 > p_0 \mid y)$ is a statement about the parameter given the data. A reader who says "$1-p$ is the probability that the drug works" is approximately correct in this one setting, and only because the prior is flat. A flat prior is itself a strong choice: it gives a prior probability of one half to the claim that treatment is better, and puts substantial mass on differences nobody believes.
+The two numbers are close but mean different things. The p-value is a statement about the data under the null, and $\Pr(p_1 > p_0 \mid y)$ is a statement about the parameter given the data. A reader who says "$1-p$ is the probability that the drug works" gets approximately the right number here, if "works" means $p_1 > p_0$ and the priors are flat. The probability that the benefit exceeds a clinically important margin is smaller (@tbl-bayes-two-arm). A flat prior is itself a strong choice: it gives a prior probability of one half to the claim that treatment is better, and puts substantial mass on differences nobody believes.
 
 A trial that declares success when $\Pr(p_1 > p_0 \mid y) > 0.975$ with a flat prior is, to a good approximation, the trial that declares success when the one-sided p-value is below 0.025. The savings of the Bayesian designs in later chapters come from monitoring, multiple arms and prior information, not from a lower threshold at a single final analysis. @tbl-bayes-prior-sensitivity repeats the calculation for the running trial under three priors.
 
@@ -453,7 +454,7 @@ priors <- list("Flat, Beta(1, 1)" = c(1, 1),
   "Skeptical, Beta(3, 7), ESS 10" = c(3, 7))
 pp <- sapply(priors,
   function(ab) prob_superior(ab[1] + 45, ab[2] + 55, ab[1] + 30, ab[2] + 70))
-knitr::kable(data.frame(Prior = names(priors), P = unname(pp)), digits = 3,
+knitr::kable(data.frame(Prior = names(priors), P = unname(pp)), digits = 4,
   col.names = c("Prior on each arm", "$\\Pr(p_1 > p_0 \\mid \\text{data})$"),
   align = "lr")
 ```
@@ -489,16 +490,17 @@ for (p in c(0.05, 0.30, 0.50)) {
       cred = cv[["credible"]]))
 }
 p <- rbeta(N, 1, 1) # Bayesian calibration: truth drawn from the prior
+cv <- cover(rbinom(N, n, p), p)
 rows <- rbind(rows,
-  data.frame(Truth = "Drawn from Beta(1, 1)", wald = NA,
-    cred = cover(rbinom(N, n, p), p)[["credible"]]))
+  data.frame(Truth = "Drawn from Beta(1, 1)", wald = cv[["wald"]],
+    cred = cv[["credible"]]))
 options(knitr.kable.NA = "")
 knitr::kable(rows, digits = 3,
   col.names = c("True response rate", "Wald interval",
     "Flat-prior credible interval"), align = "lrr")
 ```
 
-At a fixed true rate of 0.30 or 0.50, both intervals cover `r sprintf("%.0f%%", 100 * min(rows$wald[2:3], rows$cred[2:3]))` to `r sprintf("%.0f%%", 100 * max(rows$wald[2:3], rows$cred[2:3]))` of the time. At a rate of 0.05 the Wald interval covers only `r sprintf("%.0f%%", 100 * rows$wald[1])`, while the flat-prior credible interval covers `r sprintf("%.1f%%", 100 * rows$cred[1])`. When $p$ is drawn from the prior, the credible interval covers exactly 95% on average, by construction (`r sprintf("%.1f%%", 100 * rows$cred[4])` in the run). This is calibration in the Bayesian sense, and it depends on the prior being a faithful description of where true rates come from. Coverage at a fixed $p$ can differ from 95% even when true rates follow the prior, which is why the FDA draft asks for operating characteristics under a range of scenarios.
+At a fixed true rate of 0.30 or 0.50, both intervals cover `r sprintf("%.0f%%", 100 * min(rows$wald[2:3], rows$cred[2:3]))` to `r sprintf("%.0f%%", 100 * max(rows$wald[2:3], rows$cred[2:3]))` of the time. At a rate of 0.05 the Wald interval covers only `r sprintf("%.0f%%", 100 * rows$wald[1])`, while the flat-prior credible interval covers `r sprintf("%.1f%%", 100 * rows$cred[1])`. When $p$ is drawn from the prior, the credible interval covers exactly 95% on average, by construction (`r sprintf("%.1f%%", 100 * rows$cred[4])` in the run). This is calibration in the Bayesian sense, and it depends on the prior being a faithful description of where true rates come from. An average of 95% over the prior does not give 95% at each fixed $p$, as the row for 0.05 shows, which is why the FDA draft asks for operating characteristics under a range of scenarios.
 
 ## The posterior predictive distribution {#sec-predictive-dist}
 
@@ -543,7 +545,7 @@ Drawing the parameter from its posterior, and then the future data from the mode
 
 ## Normal-normal: shrinkage toward a prior mean {#sec-normal-normal}
 
-When both the prior and the likelihood are normal, the posterior mean is again a weighted average, and a football season shows how. After nine games of the 2014 season, the results of the Chicago Bears, in points scored minus points allowed, were $-3, 8, 8, -21, -7, 14, -13, -28, -41$ [@bears2014schedule]. Let $\mu$ be the team's true average margin. The nine games have mean `r sprintf("%.2f", mean(bears <- c(-3, 8, 8, -21, -7, 14, -13, -28, -41)))` and standard deviation `r sprintf("%.2f", sd(bears))`, and the standard deviation of one game, $\sigma$, is taken from them and treated as known. The mean of $n$ games then has standard error $\sigma/\sqrt{n}$, which is `r sprintf("%.2f", sd(bears) / 3)` points for $n = 9$.
+When both the prior and the likelihood are normal, the posterior mean is again a weighted average, and a football season shows how. After nine games of the 2014 season, the results of the Chicago Bears, in points scored minus points allowed, were $-3, 8, 8, -21, -7, 14, -13, -28, -41$ [@bears2014schedule]. Let $\mu$ be the team's true average margin. The nine games have mean $`r sprintf("%.2f", mean(bears <- c(-3, 8, 8, -21, -7, 14, -13, -28, -41)))`$ and standard deviation `r sprintf("%.2f", sd(bears))`, and the standard deviation of one game, $\sigma$, is taken from them and treated as known. The mean of $n$ games then has standard error $\sigma/\sqrt{n}$, which is `r sprintf("%.2f", sd(bears) / 3)` points for $n = 9$.
 
 Before the season, a team of unknown strength is expected to be average, so take the prior $\mu \sim N(0, \tau^2)$ with $\tau = 4$ points: the true average margin is probably within a touchdown of zero. A normal prior with a normal likelihood gives a normal posterior whose mean is a weighted average of the prior mean (zero) and the observed mean $\bar y$. The weight on the data is the data precision divided by the total precision, where precision is the reciprocal of a variance. The data have precision $n/\sigma^2$ and the prior has precision $1/\tau^2$, so
 
@@ -570,7 +572,7 @@ The prior standard deviation $\tau$ sets how far the posterior mean is pulled to
 
 Many pivotal trials in oncology, cardiovascular disease and neurology have a time-to-event endpoint, and the treatment effect is a hazard ratio (HR). The Beta-binomial model does not apply there. The normal-normal model does, through a standard approximation.
 
-For 1:1 randomization with $d$ total events, the log hazard ratio estimate has standard error $\approx 2/\sqrt{d}$, because each arm contributes about $d/2$ events and the variance of a log hazard ratio is about $1/d_1 + 1/d_0 = 4/d$. With $\theta = -\log \mathrm{HR}$, so that a positive $\theta$ means benefit, the data are summarized by
+For a large trial with 1:1 randomization, assume proportional hazards, independent censoring and roughly equal numbers at risk in the two arms at each event time. When the hazard ratio is near one, each event then contributes about $1/4$ unit of information about the log hazard ratio. With $d$ events the estimated log hazard ratio therefore has variance about $4/d$ and standard error about $2/\sqrt{d}$. With $\theta = -\log \mathrm{HR}$, so that a positive $\theta$ means benefit, the data are summarized by
 
 $$
 \hat\theta \mid \theta \;\sim\; N\!\left(\theta,\; \frac{4}{d}\right).
@@ -597,7 +599,7 @@ This is the weighted average of @eq-weighted, now with weights given by precisio
 
 ```{r}
 #| label: tbl-bayes-normal-normal
-#| tbl-colwidths: [22,14,14,14,9,11,16]
+#| tbl-colwidths: [20,10,11,11,12,14,22]
 #| echo: true
 #| tbl-cap: "Posterior for $\\theta = -\\log \\mathrm{HR}$ with 200 events and an observed hazard ratio of 0.74, under a flat, a skeptical and a strongly skeptical normal prior. Pr(HR < 0.9) is the posterior probability that the hazard ratio is below the margin 0.9."
 d <- 200; theta_hat <- -log(0.74); se <- 2 / sqrt(d)
@@ -611,7 +613,7 @@ tab <- do.call(rbind, lapply(names(priors), function(nm) {
   data.frame(nm, 4 / s0^2, u$mean, exp(-u$mean),
     pnorm(0, u$mean, u$sd, lower.tail = FALSE),
     pnorm(margin, u$mean, u$sd, lower.tail = FALSE),
-    sprintf("%.2f to %.2f", ci[1], ci[2]))
+    sprintf("%.3f to %.3f", ci[1], ci[2]))
 }))
 knitr::kable(tab, digits = c(0, 0, 3, 2, 3, 3, 0), align = "lrrrrrr",
   col.names = c("Prior", "Prior ESS (events)", "Posterior mean",
@@ -635,7 +637,7 @@ ggplot(data.frame(x = c(-0.4, 0.8)), aes(x)) +
 ```
 
 
-@tbl-bayes-normal-normal gives the posterior under three priors. With a flat prior, the posterior is $N(`r sprintf("%.3f", tab[[3]][1])`, `r sprintf("%.3f", se)`^2)$ and $\Pr(\theta > 0 \mid \hat\theta) = `r sprintf("%.3f", tab[[5]][1])`$, which is again $1 - p$ ($1 - `r sprintf("%.3f", pnorm(z, lower.tail = FALSE))` = `r sprintf("%.3f", 1 - pnorm(z, lower.tail = FALSE))`$). In the normal-normal model with an improper flat prior (the limit of a normal prior as its variance grows) the match is exact: $\Pr(\theta > 0 \mid \hat\theta) = \Phi(\hat\theta/\text{se})$ is identically one minus the one-sided p-value.
+@tbl-bayes-normal-normal gives the posterior under three priors. With the approximately flat prior, the posterior is $N(`r sprintf("%.3f", tab[[3]][1])`, `r sprintf("%.3f", se)`^2)$ and $\Pr(\theta > 0 \mid \hat\theta) = `r sprintf("%.3f", tab[[5]][1])`$, which is again $1 - p$ ($1 - `r sprintf("%.3f", pnorm(z, lower.tail = FALSE))` = `r sprintf("%.3f", 1 - pnorm(z, lower.tail = FALSE))`$). In the normal-normal model with an improper flat prior (the limit of a normal prior as its variance grows) the match is exact: $\Pr(\theta > 0 \mid \hat\theta) = \Phi(\hat\theta/\text{se})$ is identically one minus the one-sided p-value.
 
 With a skeptical prior of ESS 33 events (@fig-loghr), the posterior mean is `r sprintf("%.3f", tab[[3]][2])` (HR `r sprintf("%.2f", tab[[4]][2])`), $\Pr(\theta > 0) = `r sprintf("%.3f", tab[[5]][2])`$ and the 95% credible interval for the hazard ratio is `r tab[[7]][2]`. With the stronger skeptical prior (ESS 100) the posterior mean drops to `r sprintf("%.3f", tab[[3]][3])` (HR `r sprintf("%.2f", tab[[4]][3])`) and the posterior probability of any benefit falls to `r sprintf("%.3f", tab[[5]][3])`. At a threshold of 0.975 the trial succeeds under the first two priors and fails under the third, so the prior must be specified before the data. @sec-priors is about how to choose one that a regulator will accept, and @sec-cases-rewind-prior shows the REWIND result under three skeptical-prior scales.
 
@@ -647,7 +649,7 @@ Complete the square. The product of $\exp\{-(\theta - m_0)^2 / 2\tau^2\}$ and $\
 
 The Beta with a binomial, the gamma with a Poisson and the normal with a normal are pairs for which the posterior has a closed form, and the update is addition. Most models used in trials have no such pair. Examples are a logistic regression that adjusts the treatment effect for baseline covariates and a proportional-odds model for an ordinal outcome such as the organ support-free days of REMAP-CAP. In both, the product of prior and likelihood matches no standard distribution.
 
-In these models the posterior is still defined by @eq-bayes, but there is no formula for it, so it is computed numerically, by integration, approximation or simulation. The most common general method is a form of simulation, **Markov chain Monte Carlo** (MCMC). It generates a long sequence of draws of the parameters, each draw depending only on the previous one, constructed so that in the long run the draws follow the posterior distribution. After a warm-up, the dependent draws approximate the posterior if the chain has explored it adequately, which is assessed by convergence diagnostics and the Monte Carlo error. Any summary then comes from the draws, as in the two-group comparison above: the mean of the draws is the posterior mean, their 2.5% and 97.5% quantiles are the credible interval, and the share of draws in which the odds ratio exceeds one is the posterior probability of benefit.
+In these models the posterior is still defined by @eq-bayes, but there is no formula for it, so it is computed numerically, by integration, approximation or simulation. The most common general method is a form of simulation, **Markov chain Monte Carlo** (MCMC). It generates a long sequence of draws of the parameters, each draw depending only on the previous one, constructed so that in the long run the draws follow the posterior distribution. After a warm-up, the dependent draws approximate the posterior if the chain has explored it adequately, which is assessed by convergence diagnostics and the Monte Carlo error. The mean of the draws estimates the posterior mean, and their 2.5% and 97.5% quantiles estimate the endpoints of a central 95% credible interval. For a treatment-to-control odds ratio, the fraction of draws above one estimates the posterior probability of benefit when a higher outcome is better, as for the organ support-free days of REMAP-CAP. For death, where a lower odds ratio means benefit, it is the fraction of draws below one.
 
 Software such as Stan does the computation, and the analyst does not code the sampler. The analyst does have to check that the chains have converged, that the number of effective draws is large enough for the summary reported, and that the result does not move with the seed. A protocol for a model without a closed form therefore states the software, the number of chains and draws, the seed and the convergence checks, as in @sec-protocol-bayes.
 
@@ -660,7 +662,7 @@ $$
 \pi(\theta \mid y_1, y_2) \;\propto\; p(y_2 \mid \theta)\, \pi(\theta \mid y_1) \;\propto\; p(y_2 \mid \theta)\, p(y_1 \mid \theta)\, \pi(\theta),
 $$ {#eq-sequential}
 
-provided $y_1$ and $y_2$ are conditionally independent given $\theta$ (which is what exchangeability delivers). The last expression is the posterior obtained from all data at once with the original prior, so updating in batches, one patient at a time or all at once gives the same posterior.
+provided $y_1$ and $y_2$ are conditionally independent given $\theta$ (as for the exchangeable outcomes of @sec-exchangeability). The last expression is the posterior obtained from all data at once with the original prior, so updating in batches, one patient at a time or all at once gives the same posterior.
 
 ```{r}
 #| echo: true
@@ -689,13 +691,13 @@ ggplot(curves, aes(x, y, colour = stage, linetype = stage)) + geom_line() +
   theme(axis.text.y = element_blank(), legend.key.width = unit(2, "lines"))
 ```
 
-After the four batches of @fig-sequential the posterior is $\mathrm{Beta}(46, 56)$, the same as the one-step posterior of @sec-two-groups, as the check at the end of the code confirms. For conjugate models the batch-wise update is a running total of responders and non-responders. An interim posterior therefore takes a handful of arithmetic operations, and a Data Monitoring Committee can be given it at any time.
+After the four batches of @fig-sequential the posterior is $\mathrm{Beta}(46, 56)$, the same as the one-step posterior of @sec-two-groups, as the check at the end of the code confirms. For the Beta-binomial model the batch-wise update is a running total of responders and non-responders. An interim posterior therefore takes a handful of arithmetic operations, and a Data Monitoring Committee can be given it at any time.
 
 ### Looking does not change the posterior
 
 In a group sequential design (@sec-sequential) the nominal level at each look is reduced, because testing five times at 0.025 does not preserve a type I error of 0.025. The Bayesian posterior at an interim analysis is computed with the same formula as the posterior at the end, however many looks preceded it.
 
-The **likelihood principle** says that, given the data, the evidence about $\theta$ in an experiment depends on the data only through the likelihood function, and not on the stopping rule or on what other results might have been observed but were not [@berger1988likelihood]. So the posterior is unchanged by the decision to look, or by the decision to stop because the posterior crossed a threshold. A p-value is a statement about all the data sets the procedure could have produced, and which data sets those are depends on the stopping rule: "stop at the first of five looks where $z > 1.96$" is a different procedure from "analyze once at the end," and has a different sampling distribution. The type I error rate is likewise computed over repeated trials under the null, so looking changes it.
+The **likelihood principle** says that, given the data, the evidence about $\theta$ in an experiment depends on the data only through the likelihood function, and not on the stopping rule or on what other results might have been observed but were not [@berger1988likelihood]. So the posterior is unchanged by the decision to look, or by the decision to stop because the posterior crossed a threshold. A p-value is a statement about all the data sets the procedure could have produced, and which data sets those are depends on the stopping rule: "stop at the first of five looks where $z > 1.96$" is a different procedure from "analyze once at the end," and has a different sampling distribution. Each added look at the same cutoff gives the trial another chance to declare success, so it raises the type I error rate, the probability of declaring success under the null. A look at the data that cannot stop the trial leaves that rate unchanged.
 
 The following simulation examines type I error and posterior probabilities at stopping in a trial with five looks, each adding 50 patients per arm (cumulative n = 50, 100, 150, 200, 250 per arm).
 
@@ -703,11 +705,11 @@ The following simulation examines type I error and posterior probabilities at st
 #| label: tbl-bayes-looks
 #| tbl-colwidths: [46,43,11]
 #| echo: true
-#| tbl-cap: "Simulation of five looks at 50 patients per arm (4,000 trials): frequentist rejection rates under the null, and the behavior of a Bayesian stopping rule when the truth is drawn from the prior used in the analysis."
+#| tbl-cap: "Simulation of five looks, one after every 50 patients per arm (4,000 trials): frequentist rejection rates under the null, and the behavior of a Bayesian stopping rule when the truth is drawn from the prior used in the analysis."
 res <- sim_sequential_looks(n_trials = 4000, n_look = 50, n_looks = 5, seed = 11)
 null_true <- "Null true ($p_1 = p_0 = 0.30$), one-sided $z > 1.96$"
 drawn <- paste("Truth drawn from flat priors, stop at first look with",
-  "$\\Pr(p_1 > p_0 \\mid y) > 0.975$")
+  "a Monte Carlo estimate of $\\Pr(p_1 > p_0 \\mid y)$ above 0.975")
 knitr::kable(data.frame(Setting = c(rep(null_true, 2), rep(drawn, 3)),
     Quantity = c("Rejection rate, one look at the end",
       "Rejection rate, any of 5 looks", "Trials that stopped (of 4,000)",
@@ -722,9 +724,9 @@ knitr::kable(data.frame(Setting = c(rep(null_true, 2), rep(drawn, 3)),
 
 With the null true and five looks at the nominal one-sided 0.025 level, the chance of declaring success at some look is `r sprintf("%.3f", res$any_look)`, against `r sprintf("%.3f", res$final_only)` with a single look at the end (@tbl-bayes-looks). For this reason group sequential designs adjust the thresholds, and ICH E9 Section 4.5 asks that the monitoring plan be written in advance.
 
-The Bayesian trials in the table have true response rates drawn from the prior that the analysis assumed, and they stop at the first look where the posterior probability exceeds 0.975. Among the trials that stopped, the Monte Carlo estimate of that probability averages `r sprintf("%.4f", res$mean_post_at_stop)` at the moment of stopping, and the fraction in which the treatment is truly better is `r sprintf("%.4f", res$frac_truly_better)`. So the posterior is approximately right on average among the stopped trials, despite the five opportunities to stop. The comparison is approximate because the estimate comes from the same random draws that triggered stopping, and that selection can push it slightly upward.
+For the Bayesian stopping rule the simulation generates a second set of trials, drawing the true response rates $p_1$ and $p_0$ independently from the flat priors used in the analysis. At each look it estimates $\Pr(p_1 > p_0 \mid y)$ from `r format(formals(sim_sequential_looks)$draws, big.mark = ",")` pairs of posterior draws, and a trial stops at the first look, the final one included, where this estimate exceeds 0.975. Among the `r format(res$n_stopped, big.mark = ",")` trials that stopped, the mean estimate at stopping was `r sprintf("%.4f", res$mean_post_at_stop)` and the fraction with $p_1 > p_0$ was `r sprintf("%.4f", res$frac_truly_better)`. The two should agree: when the truth is drawn from the prior, the exact posterior probability at stopping equals, on average, the chance that treatment is truly better. The gap between them reflects simulation error and a slight upward bias from using the same posterior draws both to decide stopping and to report the estimate.
 
-The stopping rule does not affect the posterior because, when the rule uses only the data already observed and the analysis prior is fixed, it enters the likelihood as a factor that cancels. Calibration across trials also depends on the assumed prior and sampling model. If the true effects are not drawn from that prior, the posterior at the moment of stopping need not be calibrated to anything in the real world. The regulator cares about the fraction of trials of ineffective drugs that stop for success. That fraction is a property of the design and the threshold, and repeated looks inflate it. One of the routes the FDA draft describes [@fda_bayesian_2026], and this book's default for confirmatory adaptive designs without borrowing, is therefore to calibrate Bayesian success criteria by simulation to the type I error probability (@sec-simulation). E20 Section 5.3 describes the same operating characteristics [@ich_e20].
+The stopping rule does not affect the posterior because, when the rule uses only the data already observed and the analysis prior is fixed, it enters the likelihood as a factor that cancels. Calibration in this Bayesian sense also depends on the assumed prior and sampling model. If the true effects are not drawn from that prior, the posterior at the moment of stopping need not be calibrated to anything in the real world. The regulator cares about the fraction of trials of ineffective drugs that stop for success. That fraction is a property of the design and the threshold, and repeated looks inflate it. One of the routes the FDA draft describes [@fda_bayesian_2026], and this book's default for confirmatory adaptive designs without borrowing, is therefore to calibrate Bayesian success criteria by simulation to the type I error probability (@sec-simulation). E20 Section 5.3 describes the same operating characteristics [@ich_e20].
 
 A threshold calibrated to give a type I error of 0.025 at a single look has to be raised when more looks are added, and @sec-sequential shows by how much.
 
@@ -736,7 +738,7 @@ What the likelihood principle implies for the way trials are run and judged has 
 A Bayesian primary analysis needs, at minimum, the following statements in the protocol or the statistical analysis plan. They follow from the definitions of this chapter and from the FDA draft's emphasis on prespecification.
 
 1. The model: the sampling distribution of the endpoint given the parameter (for example, binomial with response probability $p_j$ in arm $j$; or $\hat\theta \sim N(\theta, 4/d)$ for $\theta = -\log \mathrm{HR}$).
-2. The prior for every parameter, with its form and values (for example, $p_j \sim \mathrm{Beta}(1, 1)$ for both arms), its effective sample size, and the reasoning behind it. The prior is specified before the data are unblinded.
+2. The prior for every parameter, with its form and values (for example, independent $p_j \sim \mathrm{Beta}(1, 1)$ priors for the two arms), its effective sample size, and the reasoning behind it. The prior is specified before the data are unblinded.
 3. The quantity on which the decision is made, with its threshold (for example, $\Pr(p_1 - p_0 > 0 \mid \text{data}) > 0.975$, or the Pfizer-BioNTech rule $\Pr(\mathrm{VE} > 30\%) > 0.986$ at the final analysis and $> 0.995$ at interims), so that the success criterion is explicit.
 4. The computation: whether the posterior is analytic or by Monte Carlo (and with how many chains and draws, what seed and software, and what convergence checks), so that the result can be reproduced.
 5. The operating characteristics under the stated scenarios, with the calculations or simulation report used to evaluate them (@sec-simulation).
@@ -745,7 +747,7 @@ A Bayesian primary analysis needs, at minimum, the following statements in the p
 
 ## In practice: two trials that stated their success rule as a posterior probability {#sec-bayes-practice}
 
-The BNT162b2 vaccine trial (@sec-bayes-bnt) wrote its success rule as $\Pr(\mathrm{VE} > 30\%) > 0.986$ at the final analysis, calibrated to control the one-sided type I error at 2.5 percent. With 8 cases in the vaccine arm against 162 in the placebo arm the posterior probability was within $10^{-27}$ of one, and the prior made no difference to the conclusion (@sec-landmark-bnt).
+The BNT162b2 vaccine trial (@sec-bayes-bnt) wrote its success rule as $\Pr(\mathrm{VE} > 30\%) > 0.986$ at the final analysis, calibrated to control the one-sided type I error at 2.5 percent. With 8 cases in the vaccine arm against 162 in the placebo arm the posterior probability was within $10^{`r ceiling(log10(pr_fail))`}$ of one, and the prior made no difference to the conclusion (@sec-landmark-bnt).
 
 REMAP-CAP is a platform trial (@sec-platform) whose primary analysis is a Bayesian cumulative logistic model for organ support-free days, which has no closed-form posterior (@sec-no-conjugate). Its report on interleukin-6 receptor antagonists [@gordon2021remapcap] defined efficacy as a posterior probability above 99% that the odds ratio exceeds 1, with neutral priors, and tocilizumab crossed that threshold at an interim analysis in 2020 (99.75%). The platform could report this result while its other comparisons continued (@sec-landmark-remapcap).
 
@@ -753,12 +755,12 @@ REMAP-CAP is a platform trial (@sec-platform) whose primary analysis is a Bayesi
 ## Key points {.unnumbered}
 
 - Bayes' rule reverses a conditional probability: posterior is proportional to prior times likelihood. On a grid, that is a product of two histograms rescaled to sum to one, for a coin, a response rate or a diagnostic test (a `r round(100 * ppv)`% positive predictive value from a 90% sensitive, 95% specific test at 2% prevalence).
-- Exchangeability, the judgment that the order of patients does not matter, replaces independence; for an infinitely extendible exchangeable binary sequence, de Finetti's theorem gives a mixture of independent Bernoulli sequences, that is, a likelihood and a prior. The assumption can fail, for example when patients change over time. Randomization makes treatment assignment independent of prognosis; the response model separately assumes exchangeability within each arm or stratum.
+- Exchangeability, the judgment that the order of patients does not matter, replaces independence; for an infinitely extendible exchangeable binary sequence, de Finetti's theorem gives a mixture of independent Bernoulli sequences, that is, a likelihood and a prior. The assumption can fail, for example when patients change over time. Randomization makes each patient's assignment independent of that patient's prognosis given the covariates and trial history used to set the assignment probabilities. The response model separately assumes exchangeability within each arm or stratum.
 - The Beta prior is conjugate to the binomial: the update adds responders and non-responders. The posterior mean is a weighted average of prior mean and sample proportion, and the prior's effective sample size is $a + b$. The same holds for the gamma prior and event rates, where the prior is worth $b_G$ patient-years. In the normal-normal model the weight on the data is data precision over total precision, so a small prior standard deviation $\tau$ pulls strongly toward the prior mean.
 - Models with no conjugate pair, such as logistic regression and the proportional-odds model, are usually computed by Markov chain Monte Carlo, and then the protocol states the software, chains, draws, seed and convergence checks.
-- With flat priors, $\Pr(p_1 > p_0 \mid y) = `r sprintf("%.4f", sup())`$ matches $1 - p = `r sprintf("%.4f", 1 - p_one)`$ for the trial of 45/100 versus 30/100, and across simulated trials the two differ by at most `r sprintf("%.3f", max(gap))`. In the normal-normal model on $\theta = -\log \mathrm{HR}$ the match is exact. A Bayesian threshold of 0.975 with a flat prior is not a lower bar than a one-sided 0.025.
+- With flat priors, $\Pr(p_1 > p_0 \mid y) = `r sprintf("%.4f", sup())`$ matches $1 - p = `r sprintf("%.4f", 1 - p_one)`$ for the trial of 45/100 versus 30/100, and across 500 simulated trials of the same size and true rates the two differ by at most `r sprintf("%.3f", max(gap))`. In the normal-normal model on $\theta = -\log \mathrm{HR}$ the match is exact. A Bayesian threshold of 0.975 with a flat prior is not a lower bar than a one-sided 0.025.
 - A confidence interval comes from a recipe that covers the true value in a stated share of repeated trials. A credible interval contains the parameter with a stated probability, given the data and the prior. Predictive distributions, which add the uncertainty about the parameter to the sampling variability, are wider than plug-in predictions and are the basis of predictive probability.
-- The posterior at an interim look is a statement about this trial, and it is the same function of the data whatever the stopping rule. The type I error, which refers to repeated trials, does depend on the stopping rule. The FDA draft recommends prior prespecification and evaluated operating characteristics, with calibration to type I error as one of its three routes and this book's default.
+- The posterior at an interim look is a statement about this trial, and it is the same function of the data whatever the stopping rule, provided the rule uses only the data already observed. The type I error, which refers to repeated trials, does depend on the stopping rule. The FDA draft recommends prior prespecification and evaluated operating characteristics, with calibration to type I error as one of its three routes and this book's default.
 
 ::: {.callout-note title="Discussion questions"}
 1. A sponsor states that "the p-value of 0.014 means there is a 98.6% probability that the drug works." Under what assumptions is the number right, what is the claim's problem, and how would you rephrase it for the clinical study report?

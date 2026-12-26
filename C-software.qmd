@@ -4,7 +4,7 @@ The calculations and simulations in this book are produced by runnable R code. N
 
 ## Installation {#sec-software-env}
 
-The book was built with R `r getRversion()`. The package declares R 4.1 as its minimum version. It is version 0.1.0 and exports `r length(getNamespaceExports("bayestrials"))` functions; it passes `R CMD check`, and its tests, some of which compare results with published values, run under testthat. The source is in its own GitHub repository (<https://github.com/VadimSokolov/bayestrials>). From the parent directory of a clone named `bayestrials`, it installs with
+The book was built with R `r getRversion()`. The package declares R 4.1 as its minimum version. It is version `r packageVersion("bayestrials")` and exports `r length(getNamespaceExports("bayestrials"))` functions; it passes `R CMD check`, and its tests, some of which compare results with published values, run under testthat. The source is in its own GitHub repository (<https://github.com/VadimSokolov/bayestrials>). From the parent directory of a clone named `bayestrials`, it installs with
 
 ```bash
 R CMD INSTALL bayestrials
@@ -23,7 +23,7 @@ The chapter code also uses `ggplot2`, `knitr`, `patchwork`, `scales`, `RColorBre
 
 ## How the package is organized {#sec-software-layout}
 
-Functions are named in snake_case, and many carry a prefix that shows which part of the book they belong to. Most functions use these argument conventions (see @sec-notation-args): `alpha` is the one-sided type I error (two-sided interval noncoverage in `decide_ss_alc`), `theta` an effect, `p0` and `p1` response probabilities, `n` a number of patients or events, `nsim` or `reps` the number of simulated trials, and `seed` an optional random seed. Functions return numbers, named vectors, data frames or named lists. They never print or plot. @tbl-software-families lists the main families. The help pages describe the others, such as `decide_`, `covadj_`, `safety_`, `tox_`, `surv_` and `reanalysis_`.
+Functions are named in snake_case, and many carry a prefix that shows which part of the book they belong to. Most functions use these argument conventions (see @sec-notation-args): `alpha` is the one-sided type I error (total interval noncoverage in `decide_ss_alc` and the Ville level in `safety_bf_monitor`), `theta` an effect, `p0` and `p1` response probabilities, `n` a number of patients or events, `nsim` or `reps` the number of simulated trials, and `seed` an optional random seed. Functions return numbers, named vectors, data frames or named lists. They never print or plot. @tbl-software-families lists the main families. The help pages describe the others, such as `decide_`, `covadj_`, `safety_`, `tox_`, `surv_` and `reanalysis_`.
 
 | Family | What it does | Main chapters |
 |------------|------------------------------------------------------------------------|----------------|
@@ -43,11 +43,11 @@ Functions are named in snake_case, and many carry a prefix that shows which part
 
 : Main function families of `bayestrials`. {#tbl-software-families}
 
-The package also contains four data sets: `ulcer` (the four-operation ulcer trial of @sec-multiplicity), `select_design` (inputs for the SELECT and REWIND reconstructions, plus SELECT's planned design and observed results, @sec-cases), `ctgov_counts` and `ctgov_bayesian_records` (counts and records of registered trials that mention Bayesian methods, retrieved from ClinicalTrials.gov). Each function has a help page, and most pages include an example.
+The package also contains four data sets: `ulcer` (the four-operation ulcer trial of @sec-multiplicity), `select_design` (inputs for the SELECT and REWIND reconstructions, plus SELECT's planned design and observed results, @sec-cases), `ctgov_counts` (yearly counts of registered interventional trials that mention Bayesian methods or adaptive, group sequential, platform and related design terms) and `ctgov_bayesian_records` (records of registered trials that mention Bayesian methods), both retrieved from ClinicalTrials.gov. Each function has a help page, and most pages include an example.
 
 ## A worked example {#sec-software-example}
 
-The example calibrates a two-arm Bayesian design with looks at 100, 200 and 300 patients per arm and a control response probability of 0.30. The trial declares success if the posterior probability of superiority exceeds a threshold $c$ at any look. `oc_simulate` generates trials under the null scenario. `oc_calibrate` takes the largest posterior probability each one reaches and returns a conservative empirical quantile of these values as the threshold, so that at most 0.025 of the simulated null trials declare success. The same threshold is then applied to the alternative, in which the treatment response probability is 0.45.
+The example calibrates a two-arm Bayesian design with looks at 100, 200 and 300 patients per arm and a control response probability of 0.30. The trial declares success if the posterior probability of superiority, computed with uniform Beta(1, 1) priors on both response probabilities, exceeds a threshold $c$ at any look. `oc_simulate` generates trials under the null scenario. `oc_calibrate` takes the largest posterior probability each one reaches and returns a conservative empirical quantile of these values as the threshold, so that at most 0.025 of the simulated null trials declare success. The same threshold is then applied to the alternative, in which the treatment response probability is 0.45.
 
 ```{r}
 #| label: code-software-example
@@ -62,13 +62,13 @@ oc0 <- oc_summarize(sim0, c_star); oc0v <- oc_summarize(sim0v, c_star)
 oc1 <- oc_summarize(sim1, c_star)
 ```
 
-The script gives a calibrated threshold of $c =$ `r round(c_star, 3)`. The rejection proportion in the calibration run, `r round(oc0$reject, 4)`, was set by the calibration, so it does not assess the type I error. On a fresh null run with another seed the type I error is `r round(oc0v$reject, 4)` and the expected total sample size is `r round(oc0v$EN)` (the largest possible is `r 2 * max(looks)`). Under the alternative the power is `r round(oc1$reject, 3)` and the expected total sample size is `r round(oc1$EN)`, because the trial stops early at the first look that crosses the threshold. These numbers are Monte Carlo estimates from 20,000 trials. The seed makes them repeatable, and a different seed typically changes the third decimal place. A full validation would repeat the fresh null run across a prespecified grid of nuisance parameter values, such as other control response probabilities. @sec-simulation explains how to report the Monte Carlo error.
+The script gives a calibrated threshold of $c =$ `r round(c_star, 3)`. The rejection proportion in the calibration run, `r round(oc0$reject, 4)`, was set by the calibration, so it does not assess the type I error. On a fresh null run with another seed the type I error is `r round(oc0v$reject, 4)` and the expected total sample size is `r round(oc0v$EN)` (the largest possible is `r 2 * max(looks)`). Under the alternative the power is `r round(oc1$reject, 3)` and the expected total sample size is `r round(oc1$EN)`, because the trial stops early at the first look that crosses the threshold. These numbers are Monte Carlo estimates from 20,000 trials. Their Monte Carlo standard errors are `r sprintf("%.4f", oc0v$se_reject)` for the type I error and `r sprintf("%.4f", oc1$se_reject)` for the power. The seeds make these numbers repeatable. A full validation would repeat the fresh null run across a prespecified grid of nuisance parameter values, such as other control response probabilities. @sec-simulation explains how to report the Monte Carlo error.
 
 ## Reproducibility {#sec-software-repro}
 
 Most simulations set a seed with `set.seed()` or a `seed =` argument, and the seeds are recorded in the chapter source. Functions draw random numbers from R's global generator after the seed is set, so a chunk is repeatable but its results depend on the order of the random calls inside it. Report Monte Carlo error alongside simulation estimates (@sec-simulation).
 
-Quarto's freeze mechanism (`freeze: auto` in `_quarto.yml`) stores the computed output of each chapter, and a rebuild reuses it unless the source of that chapter has changed. Selected chunks in the case-study and protocol chapters also include a checksum of the package's R code in their knitr cache keys. After package code or data changes, reinstall the package, remove the affected chapter's directory under `_freeze/` and its knitr cache directory, and render the chapter again. For exact reproduction, record the R version and the installed package versions with `sessionInfo()`.
+Quarto's freeze mechanism (`freeze: auto` in `_quarto.yml`) stores the computed output of each chapter, and a rebuild reuses it unless the source of that chapter has changed. Selected chunks in the case-study and protocol chapters also include a checksum of the installed package's R code (not its data sets) in their knitr cache keys, so that these chunks are recomputed after a change to the package code even if their own code has not changed. After package code or data changes, reinstall the package, remove the affected chapter's directory under `_freeze/` and its knitr cache directory, and render the chapter again. For exact reproduction, record the R version and the installed package versions with `sessionInfo()`, and the Git commit from which `bayestrials` was installed.
 
 ## The companion lab {#sec-software-lab}
 
@@ -76,7 +76,7 @@ The interactive lab that accompanies the book is at <https://vsokolov.org/bayesi
 
 ## Established trial-design software {#sec-software-tools}
 
-The following tools are in wide use. Each entry gives only the purpose of the tool, so consult its documentation for current features and versions. The R packages below are on CRAN, except bcrm, which has been archived. On the machine where the book was built, rpact 4.4.0, gsDesign 3.11.0, BOIN 2.7.2, brms 2.23.0, rstan 2.32.7 and SampleSizeProportions 1.1.3 were installed. The other tools were not checked.
+Each entry gives the purpose of a tool; its documentation gives the current features and versions. The R packages are on CRAN, except bcrm.
 
 **rpact** (R package). Confirmatory adaptive design: group sequential designs, sample size reassessment and combination tests, with simulation.
 

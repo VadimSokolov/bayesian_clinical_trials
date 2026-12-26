@@ -1,7 +1,7 @@
 # Chapter 15. Operating Characteristics by Simulation
 
 <!-- cite:begin -->
-From *Bayesian Clinical Trials* by Alexandra Sokolova, Vadim Sokolov and Nicholas G. Polson (2026), chapter 15. Cite as Sokolova, Sokolov and Polson (2026), *Bayesian Clinical Trials*, edition 1, https://doi.org/10.5281/zenodo.25643988. Book page: https://vsokolov.org/books/bayesian_clinical_trials/. Source: https://github.com/VadimSokolov/bayesian_clinical_trials.
+From *Bayesian Clinical Trials* by Nicholas G. Polson and Vadim Sokolov (2026), chapter 15. Cite as Polson and Sokolov (2026), *Bayesian Clinical Trials*, edition 1, https://doi.org/10.5281/zenodo.25658693. Book page: https://vsokolov.org/books/bayesian_clinical_trials/. Source: https://github.com/VadimSokolov/bayesian_clinical_trials.
 <!-- cite:end -->
 
 A rule that declares success when the posterior probability of benefit exceeds 0.975 has no single error rate until the looks, the priors and the threshold are fixed. In the worked example, a simulated two arm trial with four looks, that rule is wrong 6.3 percent of the time when the drug does nothing. Raising the threshold to 0.9907 brings the one sided error down to 2.5 percent. The calibrated design then stops early for success in 57 percent of trials at the design effect and saves about 28 percent of the patients. It loses about 8 points of power against the fixed design and overstates the effect in the trials that stop early. The chapter explains how to choose the scenarios, how many simulated trials are needed (at least 100,000 for calibration), and what the simulation report given to a regulator should contain. Real thresholds come from BNT162b2 (0.995 and 0.986), REBYOTA and the Superion device trial. DAWN shows a threshold that changes when enrollment is narrowed to a subgroup.
@@ -13,7 +13,7 @@ Bayesian designs calibrated to frequentist operating characteristics (Spiegelhal
 ## New results
 
 <!-- results:begin -->
-- [Calibration of a posterior probability rule by the null maximum](../RESULTS.md#null_maximum_calibration) (Section 15.4, page 308; proved): The smallest threshold that holds a monitored posterior probability rule to level alpha is the (1 minus alpha) quantile of the largest posterior probability reached over the looks under the null, estimated from null simulations, so one simulation serves every threshold. New in this book.
+- [Calibration of a posterior probability rule by the null maximum](../RESULTS.md#null_maximum_calibration) (Section 15.4, page 312; proved): The smallest threshold that holds a monitored posterior probability rule to level alpha is the (1 minus alpha) quantile of the largest posterior probability reached over the looks under the null, estimated from null simulations, so one simulation serves every threshold when the schedule and any binding futility rule do not depend on the threshold. New in this book.
 <!-- results:end -->
 
 ## Key terms

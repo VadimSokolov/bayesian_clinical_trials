@@ -7,22 +7,20 @@ library(bayestrials); library(ggplot2)
 
 A data monitoring committee (DMC) that sees a borderline interim result has to judge whether the trial can still succeed, how many more patients it would take, and whether the money and the patients' time are better spent elsewhere. In a traditional trial the committee looks at conditional power, which is computed from the interim data and an assumed effect. In a Bayesian trial it looks at the predictive probability of success, which averages the same calculation over what the data say about the effect. A stopping rule that is optimal for a stated loss can be found by working backward from the end of the trial.
 
-We use the beta-binomial posterior of @sec-bayes, the group sequential boundaries and error spending of @sec-sequential, and the evaluation of operating characteristics in @sec-simulation.
-
 ::: {.callout-important title="Regulatory anchor"}
 The documents below govern interim monitoring and stopping. @sec-regulatory describes each one in full and gives its status.
 
 - **ICH E9, Statistical Principles for Clinical Trials (1998), section 4.5, interim analysis and early stopping.** Defines an interim analysis as "any analysis intended to compare treatment arms with respect to efficacy or safety at any time prior to formal completion of a trial", and says that "all interim analyses should be carefully planned in advance and described in the protocol" (PDF p23). The statistical methods "should be fully specified in advance of the availability of information on treatment outcomes" (section 3.4, PDF p20).
 - **FDA, Adaptive Designs for Clinical Trials of Drugs and Biologics (final guidance, November 2019).** Treats sample size adaptation and futility stopping as adaptations that should be prospectively planned, with type I error control and bias addressed. Notes that adaptive features "can inflate the Type I error probability of a trial" (section III.A, PDF p11), and asks that interim results be walled off from those running the trial (sections III and VII).
 - **ICH E20, Adaptive Designs for Clinical Trials (Step 2 draft, June 2025).** Recommends that adaptations be "pre-specified in the clinical trial protocol prior to initiation of the trial" (section 1, PDF p6), warns that "the Type I error probability can be more than doubled" under analysis methods that ignore the adaptation (section 2, PDF p7), and expects simulation of operating characteristics such as "power, expected sample size, reliability of adaptation decisions" (section 2, PDF p8). For Bayesian adaptations with a primary analysis that controls type I error, section 5.3 asks sponsors to justify the operating characteristics and error control (PDF p29). Its example is a nonbinding futility rule based on the predictive probability of rejecting the null at trial end. This section is not fully harmonized. A draft, not binding.
-- **FDA, Use of Bayesian Methodology in Clinical Trials of Drug and Biological Products (draft guidance, January 2026).** The success criterion is of the form $\Pr(\delta > a \mid \text{data}) > c$, and, for trials with an overall frequentist statistical analysis plan, familywise type I error is "almost always" held at 0.025 one-sided (section IV.A, PDF p10). The draft also describes direct interpretation of posterior probabilities and decision-theoretic criteria (sections IV.A.2 and IV.A.3), while this book calibrates to error control by default. A draft, not binding.
+- **FDA, Use of Bayesian Methodology in Clinical Trials of Drug and Biological Products (draft guidance, January 2026).** The success criterion is of the form $\Pr(\delta > a \mid \text{data}) > c$, and, for trials with an overall frequentist statistical analysis plan, familywise type I error is "almost always" held at or below 0.025 one-sided (section IV.A, PDF p10). The draft also describes direct interpretation of posterior probabilities and decision-theoretic criteria (sections IV.A.2 and IV.A.3), while this book calibrates to error control by default. A draft, not binding.
 :::
 
 ## The traditional interim: conditional power and futility {#sec-cp}
 
 A trial is designed for a fixed sample size with one-sided $\alpha = 0.025$ and power $1-\beta$ at a design alternative $\xi_a$ (@sec-power). Partway through, at information fraction $t$ (the share of planned information accrued), the DMC has a standardized statistic $Z_t$. Patient or event fractions equal $t$ when information grows in proportion to those counts. The chance that the trial can still win is measured by *conditional power*, the probability that the final statistic $Z_1$ exceeds the critical value $z_\alpha$, given the interim data and an assumed value of the effect.
 
-The calculation uses the independent-increments structure of the test statistic. Write the *B-value* [@lan1988bvalue] $B_t = Z_t\sqrt{t}$. Let $\xi$ denote the *drift*, the expected value of the final $Z_1$, so that under the design alternative $\xi = z_\alpha + z_\beta$. The symbol $\theta$ is reserved for the treatment effect; $\xi = \theta\sqrt{I_{\max}}$ is its standardized final drift. Then the future increment $B_1 - B_t$ is normal with mean $\xi(1-t)$ and variance $1-t$, whatever the past was, and
+The calculation uses the independent-increments structure of the test statistic. Write the *B-value* [@lan1988bvalue] $B_t = Z_t\sqrt{t}$. Let $\xi$ denote the *drift*, the expected value of the final $Z_1$, so that under the design alternative $\xi = \xi_a = z_\alpha + z_\beta$. The symbol $\theta$ is reserved for the treatment effect; $\xi = \theta\sqrt{I_{\max}}$ is its standardized final drift. Then the future increment $B_1 - B_t$ is normal with mean $\xi(1-t)$ and variance $1-t$, whatever the past was, and
 
 $$
 \mathrm{CP}(\xi) = \Pr(Z_1 > z_\alpha \mid Z_t) = 1 - \Phi\!\left(\frac{z_\alpha - Z_t\sqrt{t} - \xi(1-t)}{\sqrt{1-t}}\right).
@@ -47,13 +45,13 @@ knitr::kable(cp, digits = 3,
 
 @tbl-cp-setup gives the three values at the halfway point of a trial designed with 90% power. If the interim data show no effect at all ($Z_t = 0$), conditional power under the design alternative is still `r sprintf('%.3f', cp$CP_design[1])`, because half the information is still to come and the calculation assumes that it will show the planned effect. Under the current trend it is `r sprintf('%.3f', cp$CP_trend[1])`. The data are the same and only the assumed effect differs, so a DMC that reports one of the values has to say which effect it assumed.
 
-Conditional power treats $\xi$ as fixed and known, so it leaves out the uncertainty about $\xi$. At $Z_t = 1.0$, the current-trend value is `r sprintf('%.3f', cp$CP_trend[3])` and the design-alternative value is `r sprintf('%.3f', cp$CP_design[3])`, and without a prior on $\xi$ there is no principled way to pick a point in between. It is also a *decision tool*, not an inferential one: it does not change the final test, and under the usual nonbinding rules that test controls the type I error whether or not the DMC acts on it.
+Conditional power treats $\xi$ as fixed and known, so it leaves out the uncertainty about $\xi$. At $Z_t = 1.0$, the current-trend value is `r sprintf('%.3f', cp$CP_trend[3])` and the design-alternative value is `r sprintf('%.3f', cp$CP_design[3])`, and without a prior on $\xi$ there is no principled way to pick a point in between. It is also a *decision tool*, not an inferential one: it does not change the final test, and when it is used for futility under a nonbinding rule, that test controls the type I error whether or not the DMC acts on it.
 
 ### Futility rules
 
-A *futility rule* stops the trial when the chance of success is too low to justify continuing. It can be a conditional power threshold (stopping if $\mathrm{CP}(\xi_a)$ falls below 0.10 or 0.20 is common), a lower bound on the interim $Z$ or an upper bound on its one-sided $p$-value, or a boundary from a group sequential design (@sec-sequential). The usual choice is a *nonbinding* rule: the success rule is left unchanged, so the type I error stays at or below its level whether or not the DMC follows the futility rule (@sec-sequential). The rule loses a small amount of power; @lachin2005review reviews futility rules based on conditional power and their effect on power.
+A *futility rule* stops the trial when the chance of success is too low to justify continuing. It can be a conditional power threshold (stopping if $\mathrm{CP}(\xi_a)$ falls below 0.10 or 0.20 is common), a lower bound on the interim $Z$ or an upper bound on its one-sided $p$-value, or a boundary from a group sequential design (@sec-sequential). The usual choice is a *nonbinding* rule: the success rule is left unchanged, so the type I error stays at or below its level whether or not the DMC follows the futility rule (@sec-sequential). For a single futility look based on $\mathrm{CP}(\xi_a)$, the power lost at the design alternative is at most the cutoff times the probability of stopping for futility at that alternative. Other rules can cost much more power, especially at an early look. Calculate power assuming the futility rule is followed. @lachin2005review reviews futility rules based on conditional power and their effect on power.
 
-Efficacy stopping spends type I error and requires boundaries set by an alpha spending function or simulation calibration (@sec-sequential, @sec-simulation).
+Efficacy stopping spends type I error and requires boundaries set by exact calculation, an alpha spending function or simulation calibration (@sec-sequential, @sec-simulation).
 
 ### Sample size re-estimation and the promising zone
 
@@ -61,9 +59,9 @@ The sample size of a trial is usually computed from a planning value of the effe
 
 *Blinded sample size re-estimation* uses the pooled (blinded) interim variance to update the nuisance parameter without changing the effect assumption. For prespecified rules, FDA's 2019 guidance describes no effect or a limited effect on type I error, with possible inflation in noninferiority or equivalence trials (section IV, PDF p14).
 
-*Unblinded sample size re-estimation* uses the interim effect. Suppose the interim effect is smaller than planned and the sponsor increases $n$ so as to restore the conditional power to 90% under the current trend, then analyzes the final data with the ordinary test. The sample size now depends on the data, and the type I error can exceed the nominal level, by more than a factor of two in extreme cases (E20 section 2 makes the same warning in general terms).
+*Unblinded sample size re-estimation* uses the interim effect. Suppose the interim effect is positive but smaller than planned and conditional power under the current trend is below 90%. The sponsor increases $n$, up to a prespecified cap, to bring that conditional power to 90% and applies the ordinary test at the end. This increase can inflate the type I error. More generally, E20 section 2 warns that ignoring adaptations can more than double the type I error.
 
-Two families of prespecified methods restore control. *Combination tests* compute a $p$-value from each stage and combine them with weights fixed in advance [@bauer1994evaluation; @cui1999modification; @lehmacher1999adaptive]. The *conditional error* principle [@proschan1995designed], generalized by @muller2001adaptive, permits any redesign of the second stage whose conditional type I error, given the interim data, is no larger than the original design's. With either method, patients enrolled after the increase may count for less than the original ones, and the trial then has less power than a fixed trial of the same size.
+Two families of prespecified methods restore control. *Combination tests* compute a $p$-value from each stage and combine them with weights fixed in advance [@bauer1994evaluation; @cui1999modification; @lehmacher1999adaptive]. The *conditional error* principle [@proschan1995designed], generalized by @muller2001adaptive, permits any redesign of the second stage whose conditional type I error, given the interim data, is no larger than the original design's. With either method, patients enrolled after the increase may count for less than the original ones, and the trial can then have less power than a fixed trial of the same expected size.
 
 The *promising zone* design raises the sample size when conditional power is intermediate and leaves the final test unadjusted. The idea is due to @chen2004increasing and @gao2008samplesize; @mehtapocock2011promzone named the zone and wrote the practical guide. If conditional power at the current estimate lies below a *futility* limit, the trial continues unchanged or stops. If it lies above a *favorable* limit, the trial is on track and also continues unchanged. In between, in the promising zone, the sample size is increased by a prespecified rule up to a prespecified cap, for example, to restore a target conditional power with the cap at twice the original size. Whether the unadjusted final test remains valid depends on how the zone is defined and capped, and has to be established for the design in question, by theory or by simulation.
 
@@ -73,7 +71,7 @@ A protocol that says "the DMC may recommend an increase of up to 50%" without a 
 
 ## Predictive probability of success {#sec-pp}
 
-Conditional power fixes $\xi$. If we instead average it over the *posterior distribution* of $\xi$ given the interim data, we get the *predictive probability of success*:
+Conditional power fixes $\xi$. Write $\mathrm{CP}(\xi)$, more generally, for the probability of meeting the final success criterion given the interim data and a fixed $\xi$ (for the criterion $Z_1 > z_\alpha$ it is @eq-cp). If we instead average it over the *posterior distribution* of $\xi$ given the interim data, we get the *predictive probability of success*:
 
 $$
 \mathrm{PP} = \int \mathrm{CP}(\xi)\, \pi(\xi \mid y_{1:n})\, d\xi = \Pr(\text{final success criterion met} \mid y_{1:n}),
@@ -107,7 +105,7 @@ ggplot(d, aes(z, p, colour = what, linetype = what)) + geom_line(linewidth = 0.8
   geom_hline(yintercept = 0.10, colour = "grey60", linewidth = 0.3) + scale_colour_brewer(palette = "Dark2") +
   scale_linetype_manual(values = c("solid", "dashed", "dotted", "dotdash")) +
   labs(x = "interim z statistic", y = "probability of final success", colour = NULL, linetype = NULL) +
-  theme_minimal() + theme(legend.position = "bottom") + guides(colour = guide_legend(nrow = 2))
+  theme_minimal() + theme(legend.position = "bottom", legend.key.width = grid::unit(1.6, "cm")) + guides(colour = guide_legend(nrow = 2))
 ```
 
 @fig-cp-pp compares predictive probability with conditional power. At $Z_t = 1.0$ the flat-prior predictive probability is `r sprintf('%.3f', pp_normal(1, t))`. It lies between the two conditional power values, `r sprintf('%.3f', cp$CP_trend[3])` under the current trend and `r sprintf('%.3f', cp$CP_design[3])` under the design alternative, and nearer the first. With a prior centered on the design alternative and unit variance, the same data give `r sprintf('%.3f', pp_normal(1, t, xi_a, 1))`. That is a strong prior, worth as much information as the whole trial, and it pulls the effect estimate up and the predictive probability with it. The prior must therefore be prespecified (@sec-priors), and the simulation report should show how sensitive the stopping decision is to it.
@@ -124,7 +122,7 @@ $$
 \Pr(X = x \mid s, n) = \binom{m}{x}\frac{B(a_0+s+x,\; b_0+n-s+m-x)}{B(a_0+s,\; b_0+n-s)}, \qquad x = 0,\dots,m,
 $$ {#eq-betabinom}
 
-with $B(\cdot,\cdot)$ the beta function. Each value of $x$ completes a data set of $N$ patients, to which the final success criterion can be applied directly, so the predictive probability is the sum of the beta-binomial probabilities of the $x$ for which the criterion is met:
+with $B(\cdot,\cdot)$ the beta function. Let $p_0$ be the uninteresting response rate and $\eta$ the prespecified posterior probability threshold for final success. Each value of $x$ completes a data set of $N$ patients, to which the final success criterion can be applied directly, so the predictive probability is the sum of the beta-binomial probabilities of the $x$ for which the criterion is met:
 
 $$
 \mathrm{PP}(s, n) = \sum_{x=0}^{m} \Pr(X=x \mid s,n)\; \mathbf{1}\{\Pr(p > p_0 \mid s+x,\, N) > \eta\}.
@@ -160,7 +158,7 @@ knitr::kable(ints, digits = 3,
   col.names = c("Patients observed", "Responders", "Predictive probability"))
 ```
 
-With 6 responders among 20 patients (30%), the remaining 20 patients have to deliver 7 more to reach 13 of 40, and the predictive probability is 0.457 (@tbl-pp-interim). With 5 responders it is 0.219, and with 7 it is 0.713, so at an interim of 20 a single responder changes the picture.
+With `r ints$s[4]` responders among `r ints$n[4]` patients (`r round(100 * ints$s[4] / ints$n[4])`%), the remaining `r N - ints$n[4]` patients have to deliver `r which(succ)[1] - 1 - ints$s[4]` more to reach `r which(succ)[1] - 1` of `r N`, and the predictive probability is `r sprintf('%.3f', ints$PP[4])` (@tbl-pp-interim). With `r ints$s[3]` responders it is `r sprintf('%.3f', ints$PP[3])`, and with `r ints$s[5]` it is `r sprintf('%.3f', ints$PP[5])`, so at an interim of `r ints$n[4]` a single responder changes the picture.
 
 ### A time-to-event example
 
@@ -173,13 +171,14 @@ The predictive probability can also use the result of an earlier trial. In an in
 #| echo: true
 w <- c(1 / 0.115^2, 300 / 2) # precisions: phase 2 posterior, interim data
 m2 <- sum(w * c(0.20, 0.15)) / sum(w); s2 <- 1 / sqrt(sum(w))
-# final estimate = (theta1 + theta2)/2, need z >= 2.02 at SE sqrt(2/600)
-# Required value of the second-half estimate
-thr <- 2 * 2.02 * sqrt(2 / 600) - 0.15
+# Final boundary for four equally spaced O'Brien-Fleming looks
+c4 <- gs_boundary(4)[4]
+# Required second-half estimate for the average of the two halves
+thr <- 2 * c4 * sqrt(2 / 600) - 0.15
 pp_prog <- pnorm((m2 - thr) / sqrt(s2^2 + 2 / 300))
 ```
 
-The combined posterior has mean `r sprintf("%.3f", m2)` and standard deviation `r sprintf("%.3f", s2)`, and the predictive probability of crossing 2.02, the final O'Brien-Fleming boundary for four looks (@sec-sequential), is `r sprintf("%.2f", pp_prog)`, high enough to continue. An interim estimate near zero would have started a futility discussion, and the quantity to discuss would have been the predictive probability, not the conditional power at the design effect. In deciding whether to continue, the sponsor may use everything it knows. The regulator analyzes the pivotal trial on its own data, and that analysis controls the type I error, so the two decisions can use different priors.
+The combined posterior has mean `r sprintf("%.3f", m2)` and standard deviation `r sprintf("%.3f", s2)`. For four equally spaced looks the final O'Brien-Fleming boundary is `r sprintf("%.2f", c4)` (@sec-sequential). The predictive probability that the full-sample statistic exceeds this boundary is `r sprintf("%.2f", pp_prog)`, ignoring possible stopping at the third look. A futility rule with a cutoff of 0.10, for example, would allow the trial to continue. An interim estimate near zero would have started a futility discussion, and the quantity to discuss would have been the predictive probability, not the conditional power at the design effect. In deciding whether to continue, the sponsor may use everything it knows. The regulator analyzes the pivotal trial on its own data, and that analysis controls the type I error, so the two decisions can use different priors.
 
 ## The traditional phase 2 design, and where Bayesian monitoring started {#sec-phase2-classic}
 
@@ -188,7 +187,7 @@ The single-arm phase 2 trial is a widely used early efficacy design in oncology.
 ```{r}
 #| label: tbl-phase2-compare
 #| tbl-colwidths: [34,9,11,14,15,17]
-#| tbl-cap: "Single-arm phase 2 designs for $p_0 = 0.20$ and $p_1 = 0.40$, with exact type I error (at $p_0$), power (at $p_1$) and expected sample size at $p_0$ and at $p_1$. Simon's optimal two-stage design is shown at the conventional type I error 0.05 and power 0.80, and at the type I error and power of the three-look predictive probability design of the next section."
+#| tbl-cap: "Single-arm phase 2 designs for $p_0 = 0.20$ and $p_1 = 0.40$, with exact type I error (at $p_0$), power (at $p_1$) and expected sample size at $p_0$ and at $p_1$. Simon's optimal two-stage design is shown under the conventional constraints of type I error at most 0.05 and power at least 0.80, and under the constraints set by the type I error and power of the three-look predictive probability design of the next section."
 #| echo: true
 s1 <- simon_optimal(0.2, 0.4, 0.05, 0.80)
 tb3 <- lee_liu_table(N, p0, c(10, 20, 30), th_fut = 0.05, th_eff = 0.95,
@@ -211,7 +210,7 @@ knitr::kable(data.frame(design = c(
     "Expected $N$ at $p_1$", "Maximum $N$"))
 ```
 
-At the conventional error rates the optimal Simon design stops after `r s1$n1` patients if at most `r s1$r1` respond and otherwise continues to `r s1$n`, declaring the drug promising if more than `r s1$r` respond. Its type I error is `r sprintf("%.3f", ph2[2, 1])`, its power `r sprintf("%.3f", ph2[2, 2])`, and its expected sample size under $p_0$ is `r sprintf("%.1f", s1$EN)` (@tbl-phase2-compare), which reproduces the published table of @simon1989optimal. It has a single look and stops for futility only.
+At the conventional error rates the optimal Simon design stops after `r s1$n1` patients if at most `r s1$r1` respond and otherwise continues to `r s1$n`, declaring the drug promising if more than `r s1$r` respond. Its type I error is `r sprintf("%.3f", ph2[2, 1])`, its power `r sprintf("%.3f", ph2[2, 2])`, and its expected sample size under $p_0$ is `r sprintf("%.1f", s1$EN)` (@tbl-phase2-compare), which reproduces the published table of @simon1989optimal. It has a single interim look and stops there for futility only.
 
 Matched to the error rates of the three-look predictive probability design of @sec-leeliu, the optimal Simon design stops after `r s2$n1` patients if at most `r s2$r1` respond, and otherwise continues to `r s2$n` and declares the drug promising if more than `r s2$r` respond. Under $p_0$ its expected sample size is `r sprintf("%.1f", s2$EN)`, close to the `r sprintf("%.1f", ll0[[2]])` of the three-look design. Under $p_1$ it is `r sprintf("%.1f", simon_oc(s2$n1, s2$r1, s2$n, s2$r, 0.4)[[2]])`, against `r sprintf("%.1f", ll1[[2]])` for the three-look design, which can also stop for efficacy. The three-look design has a smaller maximum sample size as well (`r N` against `r s2$n`).
 
@@ -249,9 +248,9 @@ knitr::kable(oc_ll, digits = c(2, 0, 3, 1),
   col.names = c("True response rate", "Looks", "P(success)", "Expected $N$"))
 ```
 
-After 20 patients, for example, the three-look design stops for futility if three or fewer have responded and for efficacy if nine or more have. Its operating characteristics follow from exact enumeration of all paths (@tbl-lee-liu-oc). The probability of declaring success is `r sprintf('%.3f', ll0[[1]])` under the null rate (`r sprintf('%.3f', ph2[1, 1])` for the fixed design) and `r sprintf('%.3f', ll1[[1]])` at $p = 0.40$ (`r sprintf('%.3f', ph2[1, 2])` for the fixed design). The expected sample size is about `r round(ll0[[2]])` patients at either response rate, against 40 for the fixed design, because the trial can stop early for futility under the null and for efficacy under the alternative.
+After 20 patients, for example, the three-look design stops for futility if `r tab$s_fut[2]` or fewer have responded and for efficacy if `r tab$s_eff[2]` or more have. Its operating characteristics follow from exact enumeration of all paths (@tbl-lee-liu-oc). The probability of declaring success is `r sprintf('%.3f', ll0[[1]])` under the null rate (`r sprintf('%.3f', ph2[1, 1])` for the fixed design) and `r sprintf('%.3f', ll1[[1]])` at $p = 0.40$ (`r sprintf('%.3f', ph2[1, 2])` for the fixed design). The expected sample size is about `r round(ll0[[2]])` patients at either response rate, against 40 for the fixed design, because the trial can stop early for futility under the null and for efficacy under the alternative.
 
-Once efficacy stopping is allowed, the type I error is not guaranteed to stay at the fixed-design value. With looks every five patients the null success probability rises to `r sprintf('%.3f', lee_liu_oc(N, 0.2, tab7, p0, eta)[[1]])`, above `r sprintf('%.3f', ph2[1, 1])` (power `r sprintf('%.3f', lee_liu_oc(N, 0.4, tab7, p0, eta)[[1]])`, expected $N$ `r sprintf('%.1f', lee_liu_oc(N, 0.2, tab7, p0, eta)[[2]])` to `r sprintf('%.1f', lee_liu_oc(N, 0.4, tab7, p0, eta)[[2]])`), so the thresholds have to be recalibrated by exact enumeration or simulation (@sec-simulation). Phase 2 trials often accept a type I error of 0.05 to 0.10 by design; a confirmatory trial targets 0.025 one-sided.
+Once efficacy stopping is allowed, the type I error is not guaranteed to stay at the fixed-design value. With looks every five patients the null success probability rises to `r sprintf('%.3f', lee_liu_oc(N, 0.2, tab7, p0, eta)[[1]])`, above `r sprintf('%.3f', ph2[1, 1])` (power `r sprintf('%.3f', lee_liu_oc(N, 0.4, tab7, p0, eta)[[1]])`, expected $N$ `r sprintf('%.1f', lee_liu_oc(N, 0.2, tab7, p0, eta)[[2]])` to `r sprintf('%.1f', lee_liu_oc(N, 0.4, tab7, p0, eta)[[2]])`), so the thresholds have to be recalibrated by exact enumeration or simulation if the design is to keep the fixed-design value (@sec-simulation). Phase 2 trials often accept a type I error of 0.05 to 0.10 by design; a confirmatory trial targets 0.025 one-sided.
 
 ### How the design is judged, and a quick approximation
 
@@ -263,9 +262,9 @@ $$
 \mathrm{PP} \approx \Phi\!\left(\frac{\Phi^{-1}(q_n) - \Phi^{-1}(\eta)\sqrt{r}}{\sqrt{1-r}}\right),
 $$ {#eq-marion}
 
-which needs only the current posterior probability and the information fraction. The approximation assumes a Gaussian posterior and test statistic. With a flat prior, $r$ is the share of the final information accrued, $I_n/I_N$. With an informative normal prior of precision $J_0$, the fraction for the posterior-threshold formula is $(J_0 + I_n)/(J_0 + I_N)$ instead of $I_n/I_N$. With longitudinal outcomes, $r$ is the fraction of final information carried by the observed data, not the fraction of patients enrolled [@marion2025].
+which needs only the current posterior probability, the information fraction and the final threshold. The approximation assumes a Gaussian posterior and test statistic. With a flat prior, $r$ is the share of the final information accrued, $I_n/I_N$. With an informative normal prior of precision $J_0$, the fraction for the posterior-threshold formula is $(J_0 + I_n)/(J_0 + I_N)$ instead of $I_n/I_N$. With longitudinal outcomes, $r$ is the fraction of final information carried by the observed data, not the fraction of patients enrolled [@marion2025].
 
-We compared the approximation with the exact calculation in the binary example of our working paper [@polson2026simbayes], with a maximum of 100 patients per arm, ten looks, thresholds 0.95 and 0.05 and final threshold 0.975. At each of the nine interim looks and four effect sizes we averaged the absolute error over the interim states, weighted by their probabilities. The largest of these averages is 0.013. The maximum probability that the two lead to different monitoring actions at a look is 9.0 percent. Exact enumeration of the two monitoring rules gives null success probabilities of 0.042 and 0.041 for the approximation and the exact calculation, respectively. At $(p_1, p_0) = (0.55, 0.30)$, their powers are 0.932 and 0.928, and their expected sample sizes are 48.2 and 47.6 per arm. The approximation is good enough for planning. Where the final decision depends on a fine threshold, use the exact calculation.
+We compared the approximation with the exact calculation in the binary example of our working paper [@polson2026simbayes], with a maximum of 100 patients per arm, ten looks, thresholds 0.95 and 0.05 and final threshold 0.975. At each of the nine interim looks and four effect sizes we averaged the absolute error over the interim states, weighted by their binomial probabilities as if every trial reached that look. The largest of these averages is 0.013. The maximum probability that the two lead to different monitoring actions at a look is 9.0 percent. Exact enumeration of the two monitoring rules gives null success probabilities of 0.042 and 0.041 for the approximation and the exact calculation, respectively. At $(p_1, p_0) = (0.55, 0.30)$, their powers are 0.932 and 0.928, and their expected sample sizes are 48.2 and 47.6 per arm. The approximation is good enough for planning. Where the final decision depends on a fine threshold, use the exact calculation.
 
 ### The economic threshold $PP^*$
 
@@ -275,15 +274,17 @@ $$
 \mathrm{PP}^* = \frac{m c_2}{\rho V - (1-\rho) c_3},
 $$ {#eq-ppstar}
 
-which is small when the drug is valuable and the remaining phase 2 is cheap. The numbers in @tbl-pp-star are invented for teaching.
+which is small when the drug is valuable and the remaining phase 2 is cheap. A threshold below one requires $\rho V-(1-\rho)c_3 > m c_2$. Otherwise even a certain phase 2 success would not justify continuing. The numbers in @tbl-pp-star are invented for teaching.
 
 ```{r}
 #| label: tbl-pp-star
-#| tbl-cap: "Economic futility threshold PP* for two invented drugs (values in millions of dollars): a valuable drug and a drug in a crowded indication. A negative denominator means a phase 2 success does not justify going on to phase 3."
+#| tbl-cap: "Economic futility threshold PP* for two invented drugs (values in millions of dollars). A trial is viable here if some predictive probability makes continuation worthwhile."
 #| echo: true
 pps <- rbind(p2_pp_star(V = 500, rho = 0.5, c3 = 150, mc2 = 2),
              p2_pp_star(V = 100, rho = 0.5, c3 = 150, mc2 = 2))
-knitr::kable(transform(pps, viable = ifelse(viable, "yes", "no")), digits = 3,
+knitr::kable(transform(pps,
+  pp_star = ifelse(denominator > mc2, sprintf("%.3f", pp_star), "none"),
+  viable = ifelse(denominator > mc2, "yes", "no")), digits = 3,
   col.names = c("$V$", "$\\rho$", "$c_3$", "$m c_2$",
     "$\\rho V - (1 - \\rho) c_3$", "$\\mathrm{PP}^\\ast$", "Viable"))
 ```
@@ -323,7 +324,7 @@ knitr::kable(sc, digits = 3,
     "$\\mathrm{PP}_{\\max}$", "Action"))
 ```
 
-With 30 of 50 against 15 of 50 (@tbl-goldilocks) the posterior probability of superiority is already `r sprintf('%.3f', sc$post[1])`, $\mathrm{PP}_{\text{stop}}$ is `r sprintf('%.3f', sc$PP_stop[1])`, and the design stops enrolling, although unfavorable pending outcomes could still reverse the decision. With the modest lead (24 against 15, posterior probability `r sprintf('%.3f', sc$post[2])`), $\mathrm{PP}_{\text{stop}}$ is `r sprintf('%.3f', sc$PP_stop[2])` and $\mathrm{PP}_{\max}$ is `r sprintf('%.3f', sc$PP_max[2])`, so enrollment continues. The narrow lead of 22 against 19 gives $\mathrm{PP}_{\max} = `r sprintf('%.3f', sc$PP_max[3])`$. That is above the futility floor of 0.05, so the trial continues, but it is unlikely to succeed. Equal rates at 18 of 50 give $\mathrm{PP}_{\max} = `r sprintf('%.3f', sc$PP_max[4])`$ and the design stops for futility.
+With 30 of 50 against 15 of 50 (@tbl-goldilocks) the posterior probability of superiority is already `r sprintf('%.3f', sc$post[1])`, $\mathrm{PP}_{\text{stop}}$ is `r sprintf('%.3f', sc$PP_stop[1])`, and the design stops enrolling, although the pending outcomes could still make the final analysis fail (probability `r sprintf('%.3f', 1 - sc$PP_stop[1])`). With the modest lead (24 against 15, posterior probability `r sprintf('%.3f', sc$post[2])`), $\mathrm{PP}_{\text{stop}}$ is `r sprintf('%.3f', sc$PP_stop[2])` and $\mathrm{PP}_{\max}$ is `r sprintf('%.3f', sc$PP_max[2])`, so enrollment continues. The narrow lead of 22 against 19 gives $\mathrm{PP}_{\max} = `r sprintf('%.3f', sc$PP_max[3])`$. That is above the futility floor of 0.05, so the trial continues, but it is unlikely to succeed. Equal rates at 18 of 50 give $\mathrm{PP}_{\max} = `r sprintf('%.3f', sc$PP_max[4])`$ and the design stops for futility.
 
 Stopping enrollment when the predictive probability of success is high is an efficacy decision, and it spends type I error just as a group sequential efficacy boundary does (@sec-simulation). The thresholds (0.95 and 0.05 here are illustrative) must therefore be calibrated by simulation so that the overall type I error is controlled. In the four-look example of @sec-simulation, the flat posterior threshold of 0.975 becomes $c = 0.9907$ (@sec-sim-calibration). The look frequency and the delay length change the calibration.
 
@@ -337,7 +338,7 @@ In predictive probability monitoring the designer chooses the thresholds and cal
 
 A two-arm trial with binary outcomes enrolls one pair of patients at a time, one per arm, up to a maximum of $T$ pairs. After $k$ pairs, the trial can *stop and make a final decision*, or *pay a cost $\kappa$ for one more pair*. The consequences of the terminal decision are measured by a stopping loss, which can be defined in two ways.
 
-The *utility* version stops for treatment when the posterior mean effect $\hat\theta_k$ is positive and for control otherwise, with stopping value $h_k = -\max(0, \hat\theta_k)$, the negative of the expected benefit of the chosen arm. It is a decision rule for patient benefit, not an evidence rule: a false positive has no separate cost, and the rule is deliberately aggressive under the null.
+In the *utility* version a trial that stops chooses treatment when the posterior mean effect $\hat\theta_k$ is positive and control otherwise, with stopping value $h_k = -\max(0, \hat\theta_k)$, the negative of the expected gain of the chosen arm over control. It is a decision rule for patient benefit, not an evidence rule: a false positive has no separate cost, and the rule is deliberately aggressive under the null.
 
 The *classification* version fixes the losses $L_{\mathrm{FP}}$ for declaring superiority when it is absent and $L_{\mathrm{FN}}$ for failing to declare it when it is present. With $q_k = \Pr(p_1 > p_0 \mid \text{data}_k)$, $\gamma = L_{\mathrm{FP}}/(L_{\mathrm{FP}}+L_{\mathrm{FN}})$ and $\kappa$ the cost per pair normalized by $L_{\mathrm{FP}}+L_{\mathrm{FN}}$, the Bayes stopping loss and action are
 
@@ -345,7 +346,7 @@ $$
 h_k = \min\{\gamma(1-q_k),\ (1-\gamma) q_k\}, \qquad \text{declare superiority if } q_k > \gamma.
 $$ {#eq-classloss}
 
-A loss ratio of $L_{\mathrm{FP}} : L_{\mathrm{FN}} = 39 : 1$ gives $\gamma = 0.975$, which is the Bayesian reading of one-sided 0.025: a false positive is 39 times worse than a false negative. This ratio is illustrative. In a real design it has to come from clinicians, sponsors and regulators, not from the statistician.
+A loss ratio of $L_{\mathrm{FP}} : L_{\mathrm{FN}} = 39 : 1$ gives $\gamma = `r 39 / (39 + 1)`$. At stopping, the rule declares superiority when the posterior probability of no benefit, $1-q_k$, is below `r 1 / (39 + 1)`. The one-sided type I error must be evaluated separately for the full sequential rule (@tbl-bi-run). This ratio is illustrative. In a real design it has to come from clinicians, sponsors and regulators, not from the statistician.
 
 ### The sufficient-statistic reduction
 
@@ -368,7 +369,7 @@ for $0 \le k < T$, with $V_T = h_T$ at the horizon (the trial is forced to decid
 ::: {.callout-note collapse="true" title="Technical note: why the optimal policy is a function of the lattice state, and its cost"}
 ::::: {#res-backward-induction-states}
 
-**Proposition** (appendix of our working paper [@polson2026simbayes]). For fixed prior parameters and horizon $T$, the optimal policy at stage $k$ is a function of $(s_1, s_0, k)$ only, and the recursion in @eq-predictive-bellman evaluates $\sum_{k=0}^{T}(k+1)^2 = (T+1)(T+2)(2T+3)/6 = O(T^3)$ states, each in constant time.
+**Proposition** (appendix of our working paper [@polson2026simbayes]). For fixed prior parameters and horizon $T$, the optimal policy at stage $k$ is a function of $(s_1, s_0, k)$ only, and the recursion in @eq-predictive-bellman evaluates $\sum_{k=0}^{T}(k+1)^2 = (T+1)(T+2)(2T+3)/6 = O(T^3)$ states, each updated in constant time once its stopping loss $h_k$ is known.
 
 :::::
 
@@ -404,7 +405,7 @@ knitr::kable(tabbi, digits = 3, row.names = FALSE,
 
 @tbl-bi-run compares the policies with a fixed design. All use independent $\mathrm{Beta}(1,1)$ priors in both arms, and the fixed design declares superiority when $q_{60} > 0.975$. At a cost of $2\times10^{-5}$ per pair, the classification-loss policy declares superiority with probability `r sprintf('%.3f', tabbi$null[4])` under the null (the fixed design: `r sprintf('%.3f', tabbi$null[1])`), `r sprintf('%.3f', tabbi$target[4])` at (0.55, 0.30) (fixed: `r sprintf('%.3f', tabbi$target[1])`), and `r sprintf('%.3f', tabbi$small[4])` at (0.45, 0.30) (fixed: `r sprintf('%.3f', tabbi$small[1])`). At the target alternative it loses a little power and needs `r sprintf('%.1f', tabbi$target[5])` pairs on average, `r round(100 * (1 - tabbi$target[5] / 60))`% fewer than the 60 of the fixed design. At a cost of $10^{-4}$ the trial stops sooner: power at the target falls to `r sprintf('%.3f', tabbi$target[2])` and expected sample size to `r sprintf('%.1f', tabbi$target[3])` pairs.
 
-Varying the cost $\kappa$ traces the *power frontier*, the trade-off between the expected number of patients and the probability of a correct declaration. A designer chooses $\kappa$ to meet the operating characteristics that the protocol promises. In our working paper we did this for a maximum of 100 per arm, requiring a null declaration probability below 0.05 over a grid of 99 equal-rate scenarios and power of at least 0.90 at (0.55, 0.30) [@polson2026simbayes]. The resulting policy has target power 0.903 and expected sample size 54.3 pairs, against 100 for the fixed design with 100 per arm. Its largest null declaration probability is 0.026, slightly above 0.025, because the calibration only holds it below 0.05.
+Varying the cost $\kappa$ traces the *power frontier*, the trade-off between the expected number of patients and the probability of a correct declaration. A designer chooses $\kappa$ to meet the operating characteristics that the protocol promises. In our working paper we did this for a maximum of 100 per arm. Of seven candidate costs, we took the largest that kept the null declaration probability at or below 0.05 over a grid of 99 equal-rate scenarios and gave power of at least 0.90 at (0.55, 0.30) [@polson2026simbayes]. The resulting policy has target power 0.903 and expected sample size 54.3 pairs, against 100 for the fixed design with 100 per arm. Its largest null declaration probability is 0.026, slightly above 0.025, because the calibration only holds it below 0.05.
 
 ```{r}
 #| label: fig-bi-region
@@ -416,7 +417,7 @@ reg <- do.call(rbind, lapply(1:(nT - 1), function(k) {
   d <- (w[, 1] - w[, 2]) / k; data.frame(k = k, lo = min(d), hi = max(d)) }))
 ggplot(reg, aes(k)) + geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey85") +
   geom_line(aes(y = hi), linewidth = 0.8) + geom_line(aes(y = lo), linewidth = 0.8) +
-  annotate("text", x = 40, y = c(0.72, 0.17, -0.45), label = c("declare superiority", "continue", "stop for futility"), size = 3.6) +
+  annotate("text", x = 40, y = c(0.72, 0.17, -0.45), label = c("declare superiority", "continue", "stop without declaring"), size = 3.6) +
   labs(x = "pairs enrolled k", y = "observed difference (s1 - s0) / k") + theme_minimal()
 ```
 
@@ -426,9 +427,20 @@ In @fig-bi-region the upper edge of the continuation envelope is `r reg$hi[reg$k
 
 A Bayes-optimal rule is optimal for the *stated loss under the stated prior*, and somebody has to choose the loss ratio and the cost. A decision-theoretic submission should justify its loss function, prior, success criterion, and operating characteristics. In the error-calibrated approach used in this book, the sponsor chooses $\gamma$ and $\kappa$, computes the policy, finds its operating characteristics under the full range of scenarios by simulation or enumeration, and adjusts until they meet the protocol targets. The loss function generates the design, and the frequentist operating characteristics are how it is judged (@sec-simulation).
 
+```{r}
+#| label: bi-compare
+#| include: false
+# Totals recovered from the working paper's simulation_results.csv
+n_sim <- 10000L
+utility_sim <- c(null = 5130, target = 9759, pairs_target = 143876) / n_sim
+class_sim_null <- 263 / n_sim
+bi100 <- backward_induction(100, 0.00005, loss = "class", gamma = gamma)
+class100 <- sapply(scen, function(p) forward_oc(bi100, p[1], p[2]))
+```
+
 ::::: {#res-utility-only-null}
 
-The utility-only version shows what happens when a loss does not penalize false positives. In our calculation, with $\kappa = 0.0005$ and a maximum of 100 per arm, utility-only backward induction declares treatment better with probability 0.513 under the null (Monte Carlo standard error 0.005) and 0.98 at the large effect, where the expected sample size is only 14.4 per arm. The rule is good for choosing the arm that gives patients the best outcomes. It cannot support a confirmatory claim, because it declares the treatment better about half the time when the two arms have the same response rate. The classification version, with $\gamma = 0.975$, has a null declaration probability of 0.026, and at the large effect it has power 0.903 with an expected sample size of 54.3 per arm.
+The utility-only version assigns no separate loss to a false positive. With $\kappa = 0.0005$ and a maximum of 100 per arm, the simulated probability of choosing treatment was `r sprintf("%.3f", utility_sim[["null"]])` at $p_1=p_0=0.30$ (Monte Carlo standard error `r sprintf("%.3f", sqrt(utility_sim[["null"]] * (1 - utility_sim[["null"]]) / n_sim))`). At $(p_1,p_0)=(0.55,0.30)$ it was `r sprintf("%.2f", utility_sim[["target"]])` and the mean sample size was `r sprintf("%.1f", utility_sim[["pairs_target"]])` per arm. Treating each choice of treatment as a superiority claim would give a false positive in about half the trials at the illustrated null. For the classification policy with $\gamma = `r gamma`$ and $\kappa = 0.00005$, exact enumeration gives a declaration probability of `r sprintf("%.3f", class100["P", "null"])` at the same null (simulation estimate `r sprintf("%.3f", class_sim_null)`). At the large effect, exact power is `r sprintf("%.3f", class100["P", "target"])` and expected sample size is `r sprintf("%.1f", class100["EN", "target"])` per arm.
 
 :::::
 
@@ -451,7 +463,7 @@ solved backward from $V_{60}$. This is an invented teaching example with no regu
 st <- decide_stop_single_arm(p = c(0.2, 0.3, 0.45))
 knitr::kable(st$table,
   col.names = c("Patients $n$", "Continue from $x$", "Continue to $x$",
-    "Adopt if $x$ at least"))
+    "Adopt on stopping if $x$ at least"))
 ```
 
 ```{r}
@@ -472,15 +484,15 @@ The continuation region of @tbl-bi-single is a band around the adoption boundary
 |-----------------------------------------------------------|-------------------|----------------------|
 | Fixed sample, one-sided Wald test | 0.96 | 100 |
 | O'Brien-Fleming-shaped rule, five looks (efficacy only) | 0.96 | 64.8 |
-| Predictive probability monitoring, ten looks (thresholds 0.95 and 0.05, final 0.975) | 0.93 | 48.2 |
+| Predictive probability monitoring using the approximation in @eq-marion, ten looks (thresholds 0.95 and 0.05, final 0.975) | 0.93 | 48.2 |
 | Classification-loss backward induction, $\gamma = 0.975$ | 0.903 | 54.3 |
 | Utility-only backward induction | 0.98 | 14.4 |
 
-: Power and expected sample size at $\theta = 0.25$ (our working paper, maximum 100 per arm). All rows are 10,000 simulated trials per scenario except the classification-loss row, which is exact enumeration (the working paper's simulation of that rule reports power 0.911). Realized null declaration probabilities are 0.028 for the fixed Wald test, 0.033 for the O'Brien-Fleming-shaped rule (not recalibrated for discrete data), 0.038 for predictive probability monitoring (0.042 by exact enumeration) and 0.026 for classification-loss backward induction. For the utility-only rule the figure is 0.513, which is a treatment-choice probability. {#tbl-compare}
+: Power and expected sample size at $\theta = 0.25$ (our working paper, maximum 100 per arm). All rows are 10,000 simulated trials per scenario except the classification-loss row, which is exact enumeration (the working paper's simulation of that rule reports power 0.911). Realized null declaration probabilities are 0.028 for the fixed Wald test, 0.033 for the O'Brien-Fleming-shaped rule (not recalibrated for discrete data), 0.038 for predictive probability monitoring (0.042 by exact enumeration) and `r sprintf("%.3f", class100["P", "null"])` for classification-loss backward induction by exact enumeration (`r sprintf("%.3f", class_sim_null)` in simulation). For the utility-only rule the power column reports the probability of choosing treatment. Its simulated value was `r sprintf("%.3f", utility_sim[["null"]])` under the null. All null results here use $p_1=p_0=0.30$. {#tbl-compare}
 
-The traditional group sequential design, with a fixed maximum sample size and stopping for efficacy only, cuts the expected sample size from 100 to 64.8 per arm at this large effect, with simulated power unchanged at 0.96. This does not show that the saving is without loss of power, because the two designs are not calibrated to the same error rate. The boundary $\Phi^{-1}(0.975)\sqrt{5/j}$ is only approximately of O'Brien-Fleming shape and was not recalibrated for discrete data, and its realized null rejection probability is 0.033 against 0.028 for the fixed Wald test.
+The traditional group sequential design, with a fixed maximum sample size and stopping for efficacy only, cuts the expected sample size from 100 to 64.8 per arm at this large effect, with simulated power unchanged at 0.96. This does not show that the saving is without loss of power, because the two designs are not calibrated to the same error rate. The boundary $\Phi^{-1}(0.975)\sqrt{5/j}$ has the O'Brien-Fleming shape with the single-look critical value as its constant. For five equally spaced looks in the normal model, an overall one-sided level of 0.025 requires a constant of `r sprintf("%.2f", gs_boundary(5)[5])`. The working paper kept the single-look constant and did not recalibrate it for the binary Wald statistic. The rule's simulated null rejection probability is 0.033 against 0.028 for the fixed Wald test.
 
-The predictive probability and classification-loss designs need fewer patients still, with lower power (0.93 and 0.90 against 0.96). For the predictive probability design most of the further saving comes from stopping for efficacy on weaker early evidence: after 20 patients per arm it needs a $z$ of about 2.3, where the O'Brien-Fleming shape needs 4.4. Its futility stops save few patients when the effect is this large, and they account for the loss of power. The utility-only rule stops after 14 patients per arm on average and is right 98% of the time at the large effect, but it is wrong half the time under the null.
+The predictive probability and classification-loss designs need fewer patients still, with lower power (0.93 and 0.90 against 0.96). Part of the saving comes from stopping for efficacy on weaker early evidence. At 20 patients per arm the predictive rule stops for efficacy when $\Phi^{-1}(q_{20})$, with $q_{20}$ the posterior probability of superiority, exceeds about `r sprintf("%.2f", qnorm(0.975) * sqrt(0.2) + qnorm(0.95) * sqrt(0.8))` (@eq-marion), while the O'Brien-Fleming-shaped rule needs an unpooled Wald statistic of about `r sprintf("%.1f", qnorm(0.975) * sqrt(5))`. The predictive rule also looks twice as often and can stop for futility. At the large effect the utility-only rule stopped after about `r round(utility_sim[["pairs_target"]])` patients per arm on average and chose treatment in `r round(100 * utility_sim[["target"]])`% of simulated trials. It also chose treatment about half the time when both response rates were 0.30. At equality either choice gives the same expected patient benefit.
 
 ## Side by side: what changes in the protocol {#sec-side13}
 
@@ -495,7 +507,7 @@ The predictive probability and classification-loss designs need fewer patients s
 | Sample size change | Blinded re-estimation; combination or conditional-error tests; promising zone | Goldilocks stopping of accrual; sample size is data-driven within a prespecified maximum |
 | Optimal rule | Group sequential designs optimized for expected sample size | Backward induction for a stated loss and cost |
 | What the regulator asks | Spending function, boundaries, type I error | Thresholds, prior, simulated type I error and power, expected $N$, sensitivity to prior and delay |
-| What stays the same | A final success criterion fixed in advance, the type I error target (0.025 one-sided), prespecification, and interim results kept from those running the trial | |
+| What stays the same | A final success criterion fixed in advance, the type I error target (0.025 one-sided in a confirmatory trial), prespecification, and interim results kept from those running the trial | The same |
 
 : Interim monitoring and stopping, traditional and Bayesian predictive. {#tbl-side13}
 
@@ -524,11 +536,13 @@ None of the documents above mentions backward induction. A decision-theoretic su
 
 ## In practice {#sec-cases13}
 
+The thresholds of the five trials below cannot be compared directly, because each applies to a different success criterion and monitoring plan.
+
 ### CALGB 49907: futility stopping in practice
 
-CALGB 49907 compared capecitabine with standard adjuvant chemotherapy in women aged 65 or older with early-stage breast cancer [@muss2009]. The design planned up to 1,800 patients, with noninformative priors and monitoring boundaries derived from Bayesian predictive probabilities. At the first interim, after 600 patients, the posterior probability that capecitabine would fail the noninferiority criterion was 96%, over the prespecified 80% futility boundary. Enrollment stopped at 633 patients, 65% fewer than the planned maximum. After further follow-up the hazard ratio for disease recurrence or death (capecitabine versus standard chemotherapy) was 2.09 (95% CI 1.38 to 3.17), confirming the superiority of standard chemotherapy [@muss2009]. @berry2025 describes it as, to his knowledge, the first fully Bayesian randomized trial published in the *New England Journal of Medicine*.
+CALGB 49907 compared capecitabine with standard adjuvant chemotherapy in women aged 65 or older with early-stage breast cancer [@muss2009]. The design planned up to 1,800 patients, with noninformative priors and monitoring boundaries derived from Bayesian predictive probabilities. After 600 patients, the first interim analysis gave a 96% posterior probability that the hazard ratio for disease recurrence or death (standard chemotherapy versus capecitabine) was below the noninferiority margin of 0.8046. This probability exceeded the prespecified 80% futility limit. Enrollment stopped at 633 patients, 65% fewer than the planned maximum. After further follow-up the hazard ratio for disease recurrence or death (capecitabine versus standard chemotherapy) was 2.09 (95% CI 1.38 to 3.17), confirming the superiority of standard chemotherapy [@muss2009]. @berry2025 describes it as, to his knowledge, the first fully Bayesian randomized trial published in the *New England Journal of Medicine*.
 
-The trial needed 633 patients instead of 1,800 to learn that capecitabine was inferior in this population. The 96 percent was a posterior probability of failing noninferiority. The 80 percent stopping boundary was derived from the predictive probability that further follow-up of enrolled patients would give a clear answer.
+The trial needed 633 patients instead of 1,800 to learn that capecitabine was inferior in this population. The 96 percent was the posterior probability that capecitabine was worse than standard chemotherapy by more than the allowed margin. The investigators based the 80 percent futility limit on the predictive probability that further follow-up of patients already enrolled would yield clear evidence against noninferiority [@muss2009].
 
 ### I-SPY 2: predictive probability as the graduation criterion
 
@@ -550,14 +564,8 @@ The pivotal phase 2/3 trial of the Pfizer and BioNTech vaccine declared efficacy
 
 GBM AGILE [@alexander2018adaptive] stops an arm for limited efficacy when the Bayesian predictive power is below 25% in all signatures, and regorafenib was the first arm to do so [@wen2026regorafenib]. The trial is described in @sec-landmark-gbmagile.
 
-The thresholds of the five trials cannot be compared directly, because each applies to a different success criterion and monitoring plan.
-
-## Summary {#sec-summary13}
-
-Conditional power fixes the effect, and predictive probability averages over it. The Lee-Liu and Goldilocks designs stop on predictive probabilities, and backward induction derives the stopping rule from a loss. All are judged by the operating characteristics of @sec-simulation.
-
 ::: {.callout-tip title="Try it in the lab"}
-Open module 09 (Adaptive Bayesian) at <https://vsokolov.org/bayesian_trials_lab/09-adaptive-bayesian.html>. Before moving the sampling-cost control, predict what happens to the expected sample size and to the probability that the rule says "better" when the drug does nothing; then check. The module's CALGB 49907 example (a planned 1,800 patients, stopped at 633) is the case of this chapter. Then open the simulator at <https://vsokolov.org/bayesian_trials_lab/14-simulator.html> (the full version is `14-studio.html`) and set a futility threshold on predictive probability: predict how much the expected sample size falls under the null, then run it.
+Open module 09 (Adaptive Bayesian) at <https://vsokolov.org/bayesian_trials_lab/09-adaptive-bayesian.html>. In the prediction exercises, estimate how often the utility-only rule chooses treatment under the null, and how the expected sample size of the classification-loss rule under the null changes when the cost per patient falls to one hundredth of its original value. Check both predictions. The module also covers CALGB 49907, which planned to enroll up to 1,800 patients and stopped enrollment at 633. Then select "Two-arm trial with 4 looks" at <https://vsokolov.org/bayesian_trials_lab/14-studio.html>. Predict how much stopping for a predictive probability of success below 0.05 reduces the expected sample size under the null. Run the design with "Early futility" on and off, keeping the other settings fixed, and compare "Mean subjects" for the null scenario.
 :::
 
 ## Key points {.unnumbered}
@@ -571,9 +579,9 @@ Open module 09 (Adaptive Bayesian) at <https://vsokolov.org/bayesian_trials_lab/
 - Regulators judge all these designs by simulated or exact operating characteristics under a prespecified design (E20 section 5, FDA Bayesian draft).
 
 ::: {.callout-note title="Discussion questions"}
-1. A DMC meets at 50% information and the interim $Z$ is 1.0. The sponsor reports conditional power of 0.70, the DMC statistician reports 0.22. Which assumptions produce each number, and what additional information would you ask for before recommending that the trial continue?
+1. A DMC meets at 50% information and the interim $Z$ is 1.0. The sponsor reports conditional power of `r sprintf('%.2f', cp$CP_design[3])`, the DMC statistician reports `r sprintf('%.2f', cp$CP_trend[3])`. Which assumptions produce each number, and what additional information would you ask for before recommending that the trial continue?
 2. A futility rule is declared nonbinding. The DMC recommends stopping, the sponsor continues, and the final $p$-value is 0.04 two-sided. Is the trial positive? What does your answer depend on in the protocol and the SAP?
-3. In the Lee-Liu example, the null success probability is 0.057 with looks every five patients, against 0.043 for the fixed design with the same final criterion. List the ways to restore it to 0.043 or below, and say what each costs in power and expected sample size.
+3. In the Lee-Liu example, the null success probability is `r sprintf('%.3f', oc_ll$P_succ[2])` with looks every five patients, against `r sprintf('%.3f', ph2[1, 1])` for the fixed design with the same final criterion. List the ways to bring it back to the fixed design's value or below, and say what each costs in power and expected sample size.
 4. A Goldilocks design stops enrollment when $\mathrm{PP}_{\text{stop}} > 0.95$, with ten patients per arm pending. Why can this be an efficacy decision in disguise, and what would you check in the simulation report to show that it is controlled?
 5. Backward induction with a loss ratio of 39 to 1 and a cost per pair produces a stopping table. A regulator asks you to justify the loss ratio. How do you justify it, and which operating characteristics do you submit?
 :::

@@ -9,7 +9,7 @@ Asked how strongly the data favor one hypothesis over another, a statistician re
 
 ::: {.callout-important title="Regulatory anchor"}
 - ICH E9, Statistical Principles for Clinical Trials (Step 4, February 1998). Section 1.2 and the Glossary acknowledge that the guideline is written mostly in frequentist language and do not exclude Bayesian approaches when their use is justified and the conclusions are robust. Section 5.5 sets out estimation, confidence intervals and hypothesis testing. Section 5.6 states that, when multiplicity is present, the usual frequentist approach "may necessitate an adjustment to the type I error." Section 2.2.2 says that the primary variable should be specified in the protocol.
-- FDA, Use of Bayesian Methodology in Clinical Trials of Drug and Biological Products (draft guidance, January 2026), sections IV.A and IV.B.2. For trials with an overall frequentist statistical analysis plan, success criteria are "almost always" chosen so that the familywise type I error rate (FWER) is no greater than 0.025, one-sided. The draft describes three routes for Bayesian success criteria: calibration to a type I error rate, direct interpretation of posterior probabilities (for example with borrowing, by agreement with FDA), and decision-theoretic or benefit-risk criteria. A Bayesian criterion takes the form Pr(delta > a) > c, the posterior probability that the true effect exceeds a threshold, and "a and c can be chosen such that the overall FWER is controlled at a given level, typically 0.025 one-sided" (section IV.A.1). A draft recommends and is not binding.
+- FDA, Use of Bayesian Methodology in Clinical Trials of Drug and Biological Products (draft guidance, January 2026), sections IV.A and IV.B.2. For trials with an overall frequentist statistical analysis plan, success criteria are "almost always" chosen so that the familywise type I error rate (FWER) is no greater than 0.025, one-sided. The draft describes three routes for Bayesian success criteria: calibration to a type I error rate, direct interpretation of posterior probabilities (for example with borrowing, by agreement with FDA), and decision-theoretic or benefit-risk criteria. The criterion $\Pr(\delta > a \mid \text{data}) > c$ requires a posterior probability above $c$ that the true effect $\delta$ exceeds $a$, and "a and c can be chosen such that the overall FWER is controlled at a given level, typically 0.025 one-sided" (section IV.A.1). A draft recommends and is not binding.
 - ICH E20, Adaptive Designs for Clinical Trials (Step 2 draft, endorsed 25 June 2025), section 5.3. For trials whose primary analysis is chosen to control type I error, sponsors should justify that the prior, decision criteria and adaptations achieve the targeted operating characteristics while maintaining that control. The section is not fully harmonized. Section 3.3 calls control of false positive conclusions "an essential element of regulatory decision-making."
 - American Statistical Association (ASA), Statement on p-values (Wasserstein and Lazar, 2016). The profession's consensus statement on what a p-value can and cannot show. It is not a regulation, but regulators and journals cite it.
 
@@ -46,7 +46,7 @@ Suppose a sponsor tells you its phase 3 trial produced $p = 0.02$ in a one-sided
 
 The calculation is the one used for a diagnostic test. Take a test with sensitivity 90% and false alarm rate 2.5%, and a population where 1% have the disease. Among every 100 people, the 99 without the disease yield $0.025 \times 99 \approx 2.5$ false alarms, while the one with the disease yields only 0.90 true detections, so most positive results are false. In our case the trial is the test and the drug is the patient:
 
-- **sensitivity** is the power $1 - \beta$ of the trial, the chance of a significant result when the drug works;
+- **sensitivity** is the power $1 - \beta$ of the trial, the chance of a significant result when the drug works (averaged over the effects of the drugs that work, if these differ);
 - **false alarm rate** is the type I error $\alpha$;
 - **prevalence** is the **prior probability $\pi_a$ that the drug works**, which is the fraction of drugs entering a trial of this kind that are in fact effective.
 
@@ -56,7 +56,7 @@ $$
 \text{FPR} \;=\; \Pr(\text{no effect} \mid \text{significant}) \;=\; \frac{\alpha\,(1-\pi_a)}{\alpha\,(1-\pi_a) + (1-\beta)\,\pi_a}.
 $$ {#eq-fpr}
 
-This is Bayes' theorem applied to the event "the trial was significant." Ioannidis used the calculation to argue that most published research findings can be false [@ioannidis2005most], and Colquhoun used it to estimate the false discovery rate in the medical literature [@colquhoun2014investigation]. The same arithmetic appeared earlier in Soric's bound on the proportion of false discoveries [@soric1989discoveries], in Sterne and Davey Smith [@sterne2001sifting], and, as the false positive report probability, in Wacholder and colleagues [@wacholder2004assessing]. Colquhoun later called it the false positive risk [@colquhoun2017reproducibility], the name we use.
+This is Bayes' theorem applied to the event "the trial was significant." Ioannidis used the calculation to argue that most published research findings can be false [@ioannidis2005most], and Colquhoun used it to show how the share of false discoveries among significant results depends on the prevalence of real effects and on power [@colquhoun2014investigation]. The same arithmetic appeared earlier in Sorić's bound on the proportion of false discoveries [@soric1989discoveries], in @sterne2001sifting, and, as the false positive report probability, in Wacholder and colleagues [@wacholder2004assessing]. Colquhoun later called it the false positive risk [@colquhoun2017reproducibility], the name we use.
 
 The condition in @eq-fpr is that the trial was significant at level $\alpha$, whatever its exact p-value. The formula gives the long-run fraction of null treatments among significant trials under the assumed prior and power.
 
@@ -71,11 +71,11 @@ names(fpr_tab) <- c("Prior probability", "Power 90%", "Power 80%", "Power 50%")
 knitr::kable(fpr_tab, digits = 3)
 ```
 
-@tbl-fpr gives the risk for a range of priors. If half of all drugs entering a confirmatory trial work, a significant result at one-sided 0.025 with 90% power is wrong about 2.7% of the time, close to the nominal 0.025. If one in ten works, the false positive risk is 20%, eight times the nominal level. If one in a hundred works, 73% of significant results are false even when the trials are well powered. @fig-fpr plots the whole curve.
+@tbl-fpr gives the risk for a range of priors. If half of all drugs entering a confirmatory trial work, a significant result at one-sided 0.025 with 90% power is wrong about `r sprintf("%.1f", 100 * fpr_tab[1, 2])`% of the time, close to the nominal 0.025. If one in ten works, the false positive risk is `r round(100 * fpr_tab[4, 2])`%, `r round(fpr_tab[4, 2] / 0.025)` times the nominal level. If one in a hundred works, `r round(100 * fpr_tab[6, 2])`% of significant results are false even when the trials are well powered. @fig-fpr plots the whole curve.
 
 Power guards against false positives as well as against missing a real effect. The denominator of @eq-fpr contains $(1-\beta)\pi_a$, so when power is low, fewer of the significant results come from drugs that work.
 
-The same type I error level also means different things in different development programs. Positive phase 2 studies may raise the prior probability of efficacy, while a record of failures may lower it. Zia and colleagues found that only 28 percent of phase 3 oncology trials using regimens previously tested in phase 2 were positive [@zia2005] (@sec-evidence-practice), although that rate alone does not identify the prior probability of efficacy. When the regulator demands two trials, or one trial and confirmatory evidence as in the FDA substantial-evidence draft (@sec-regulatory), the demand can be read as a way to raise the prior probability of a true effect before approval and so lower the false positive risk.
+The same type I error level also means different things in different development programs. Positive phase 2 studies may raise the prior probability of efficacy, while a record of failures may lower it. @zia2005 found that only 28 percent of phase 3 oncology trials using regimens previously tested in phase 2 were positive (@sec-evidence-practice), although that rate alone does not identify the prior probability of efficacy. When the regulator demands two trials, or one trial and confirmatory evidence as in the FDA substantial-evidence draft of June 2026 (@sec-regulatory), the demand can be read as a way to raise the prior probability of a true effect before approval and so lower the false positive risk.
 
 ```{r}
 #| label: fig-fpr
@@ -115,7 +115,7 @@ The Bayes factor compares how well the two hypotheses predict the data, while th
 
 ### A Gaussian example with closed form {#sec-evidence-gaussian}
 
-The algebra is short on the scale where the data reduce to the estimate $\hat\theta_n$ with $\hat\theta_n \mid \theta \sim N(\theta, 1/I_n)$, so that $Z_n = \hat\theta_n \sqrt{I_n}$ is the usual standardized statistic and $I_n$ is the Fisher information after $n$ observations. For a time-to-event endpoint with $d$ events and $\theta = -\log\mathrm{HR}$, $I_n \approx d/4$. Take the alternative to be $\theta \sim N(0, \tau^2)$, a prior centered at no effect whose scale $\tau$ expresses how large an effect is plausible. The integral then has a closed form. With $q = I_n \tau^2$, the information in the data relative to the information in the prior,
+The algebra is short on the scale where the data reduce to the estimate $\hat\theta_n$ with $\hat\theta_n \mid \theta \sim N(\theta, 1/I_n)$, so that $Z_n = \hat\theta_n \sqrt{I_n}$ is the usual standardized statistic and $I_n$ is the Fisher information after $n$ observations. For a proportional hazards analysis with 1:1 allocation, roughly balanced risk sets and $\theta = -\log\mathrm{HR}$ near zero, $d$ events give $I_n \approx d/4$ (@sec-survival-traditional). Take the alternative to be $\theta \sim N(0, \tau^2)$, a prior centered at no effect whose scale $\tau$ expresses how large an effect is plausible. The integral then has a closed form. With $q = I_n \tau^2$, the information in the data relative to the information in the prior,
 
 $$
 \mathrm{BF}_{10} \;=\; (1 + q)^{-1/2} \exp\!\left\{\tfrac12 Z_n^2 \,\frac{q}{1+q}\right\}, \qquad 2 \log \mathrm{BF}_{10} \;=\; Z_n^2 \,\frac{q}{1+q} \;-\; \log(1+q).
@@ -145,7 +145,7 @@ knitr::kable(data.frame(n, exp(lb), posterior_null(lb, 0.5)), digits = c(0, 2, 3
              col.names = c("$n$", "$\\mathrm{BF}_{10}$", "$\\Pr(H_0 \\mid \\text{data})$"))
 ```
 
-At $n = 100$ the Bayes factor is 6.5 in favor of the alternative, and the posterior probability of the null is 13%, which is not as small as the p-value of 0.01 suggests but points the same way. By $n = 10{,}000$ the Bayes factor is 1.1, the data favor neither hypothesis, and the posterior probability of the null is 48%. At $n = 10^6$ the same p-value of 0.01 corresponds to a posterior probability of the null of 90%, so data that reject the null at the 1% level are now evidence for it. @fig-lindley plots the Bayes factor against sample size for this p-value and two others.
+At $n = 100$ the Bayes factor is `r sprintf("%.1f", exp(lb[2]))` in favor of the alternative, and the posterior probability of the null is `r round(100 * posterior_null(lb[2], 0.5))`%, which is not as small as the p-value of 0.01 suggests but points the same way. By $n = 10{,}000$ the Bayes factor is `r sprintf("%.1f", exp(lb[4]))`, the data favor neither hypothesis, and the posterior probability of the null is `r round(100 * posterior_null(lb[4], 0.5))`%. At $n = 10^6$ the same p-value of 0.01 corresponds to a posterior probability of the null of `r round(100 * posterior_null(lb[6], 0.5))`%, so data that reject the null at the 1% level are now evidence for it. @fig-lindley plots the Bayes factor against sample size for this p-value and two others.
 
 ```{r}
 #| label: fig-lindley
@@ -161,17 +161,17 @@ ggplot(d, aes(n, bf, colour = p, linetype = p)) + geom_line() + geom_hline(yinte
 
 The paradox appears when a point null is tested against an alternative whose prior is wide compared with the standard error of the estimate. With a small $\tau$, as in @tbl-lindley, that takes a very large trial. With a large $\tau$ it can happen in a trial of ordinary size. It means that a fixed p-value threshold cannot stand for a fixed amount of evidence as the trial gets larger. Very large trials, such as cardiovascular outcome trials with tens of thousands of patients or platform trials with shared controls, sometimes find "significant" effects that are clinically trivial. The Bayesian remedy is to ask whether $\theta$ exceeds a clinically relevant $a$ instead of whether $\theta$ is exactly zero, and the FDA's criterion has that form.
 
-The Bayes factor also depends on the prior scale $\tau$ under the alternative. With $\tau$ ten times larger, it takes a much larger $Z_n$ to reach the same conclusion. A frequentist analysis does not show this sensitivity because it leaves the prior out. @sec-priors treats prior choice and sensitivity analysis at length.
+The Bayes factor also depends on the prior scale $\tau$ under the alternative. At fixed information, multiplying $\tau$ by ten raises the $|Z_n|$ required for $\mathrm{BF}_{10}=1$. For a fixed target above one, the same change lowers the required $|Z_n|$ when $q$ is small and raises it when $q$ is large. A frequentist analysis does not show this sensitivity because it leaves the prior out. @sec-priors treats prior choice and sensitivity analysis at length.
 
 The protocol should fix $\tau$ in advance. Choosing it after seeing the data can favor a desired result, as can choosing the test statistic for a p-value after the fact.
 
-@edwards1963bayesian gave lower bounds over all priors on the alternative, showing that a result significant at 5% is weak evidence against a point null at any sample size. @berger1987testing sharpened the point with lower bounds on the posterior probability of a point null over classes of priors.
+@edwards1963bayesian gave lower bounds on the Bayes factor for a point null over priors on the alternative. In the normal model, a result exactly on the two-sided 5% significance boundary has $\mathrm{BF}_{10}$ at most `r sprintf("%.2f", 1 / min_bf(qnorm(0.975), type = "gaussian"))`, at any sample size. Smaller p-values can provide much stronger evidence. @berger1987testing sharpened the point with lower bounds on the posterior probability of a point null over classes of priors.
 
-Jeffreys developed the posterior-odds test of a point null in the 1930s [@jeffreys1935tests] and set it out in his book [@jeffreys1998theory] (the Oxford reprint of the third edition). He wrote that the use of the p-value implies that "a hypothesis that may be true may be rejected because it has not predicted observable results that have not occurred".
+Jeffreys developed the posterior-odds test of a point null in the 1930s [@jeffreys1935tests] and set it out in his book [@jeffreys1998theory, the Oxford reprint of the third edition]. He wrote that the use of the p-value implies that "a hypothesis that may be true may be rejected because it has not predicted observable results that have not occurred".
 
 ## How small can the Bayes factor be? Calibrating the p-value {#sec-evidence-calibration}
 
-The Bayes factor depends on the prior under the alternative, but it can be bounded over a class of alternatives. @sellke2001calibration gave such a bound for a p-value $p < 1/e$. Under the null the p-value is uniformly distributed. Their class contains the alternatives under which $Y = -\log p$ has a non-increasing hazard rate (their Section 3.1.3), and its leading example is the Beta$(\xi, 1)$ family of p-value densities. Over this class, the Bayes factor in favor of the null is at least
+The Bayes factor depends on the prior under the alternative, but it can be bounded over a class of alternatives. @sellke2001calibration gave such a bound for a p-value $p < 1/e$. Their calibration treats the p-value itself as the data, uniform on $(0,1)$ under the null, so it bounds the Bayes factor computed from $p$. That agrees with the Bayes factor from the full data only when the data bear on the hypotheses through $p$ alone. The alternatives in their class are those under which $Y = -\log p$ has a non-increasing hazard rate (their Section 3.1.3), such as the Beta$(\xi, 1)$ densities with $0 < \xi < 1$. Over this class, the Bayes factor in favor of the null based on $p$ is at least
 
 $$
 \mathrm{BF}_{01} \;\ge\; -e\, p \log p.
@@ -185,6 +185,7 @@ $$
 
 ```{r}
 #| label: tbl-minbf
+#| tbl-colwidths: [16,24,24,36]
 #| tbl-cap: "Calibration of two-sided p-values by the Sellke-Bayarri-Berger bound. The largest $\\mathrm{BF}_{10}$ is the largest Bayes factor for the alternative that any member of the class can produce. The smallest $\\Pr(H_0 \\mid \\text{data})$ assumes prior probability 0.5 on the null."
 p <- c(0.10, 0.05, 0.025, 0.01, 0.005, 0.001)
 b01 <- min_bf(p, type = "pvalue")
@@ -192,9 +193,9 @@ knitr::kable(data.frame(p, b01, 1 / b01, b01 / (1 + b01)), digits = c(3, 3, 1, 3
              col.names = c("Two-sided p", "Smallest $\\mathrm{BF}_{01}$", "Largest $\\mathrm{BF}_{10}$", "Smallest $\\Pr(H_0 \\mid \\text{data})$"))
 ```
 
-Within this class, a two-sided p-value of 0.05 corresponds to a Bayes factor of at most about 2.5 for the alternative (@tbl-minbf). If the null and the alternative were equally likely at the outset, the posterior probability of the null is at least 29%, so the "5% significance" that is often read as "95% sure" is at best "71% sure." Among the rows of @tbl-minbf, only the last, $p = 0.001$, can reach strong evidence on the scale of @kass1995bayes, which begins at a Bayes factor of 20.
+Within this class, a two-sided p-value of 0.05 corresponds to a Bayes factor of at most about `r sprintf("%.1f", 1 / b01[2])` for the alternative (@tbl-minbf). If the null and the alternative were equally likely at the outset, the posterior probability of the null is at least `r round(100 * b01[2] / (1 + b01[2]))`%, so the "5% significance" that is often read as "95% sure" is at best "`r 100 - round(100 * b01[2] / (1 + b01[2]))`% sure." Among the rows of @tbl-minbf, only the last, $p = 0.001$, can reach strong evidence on the scale of @kass1995bayes, which begins at a Bayes factor of 20.
 
-The same calculation has been used to argue for a stricter default threshold for claims of new discoveries [@benjamin2018redefine]. That proposal is controversial, and it does not apply to regulatory trials, where the one-sided 0.025 is set by decades of agency practice and by the substantial-evidence standard.
+The same calculation has been used to argue for a stricter default threshold for claims of new discoveries [@benjamin2018redefine]. Regulatory trials follow their own convention: for trials with an overall frequentist statistical analysis plan, the FDA's January 2026 Bayesian draft describes a one-sided familywise type I error rate of at most 0.025 as the usual target (@sec-regulatory), although the statutory standard of substantial evidence specifies no numerical level.
 
 The bound does not replace a design-specific calculation. Within its class it takes the alternative that makes the data look best for $H_1$, so it understates the support for the null that a reasonable analysis would find. In a trial, the prior under the alternative comes from the phase 2 data, the mechanism, and the effect size the trial was powered for, and @sec-priors and @sec-simulation show how to build and defend it.
 
@@ -226,13 +227,13 @@ $$ {#eq-bayes-toll}
 
 The exact bar for the normal mixture of @eq-bf-gauss carries the factor $(1 + 1/q)$: $Z_n^2 \ge (1 + 1/q)\,(L_n + C)$ with $q = I_n\tau^2$. At large information the bar grows with the logarithm of the information $I_n\tau^2$, and so of the sample size, plus a constant $C$. The constant is zero if the null and the alternative are equally probable a priori, positive if the null is favored (the usual case for a drug that has to prove itself), and negative if the alternative is favored.
 
-At large information the Bayes bar is approximately $\log(1 + n) + C$, and it crosses the fixed bar where $\log(1 + n) + C = z_\alpha^2$. With $C = 0$ and $\alpha = 0.025$,
+At large information the Bayes bar is approximately $\log(1 + q) + C$, and it crosses the fixed bar where $\log(1 + q) + C = z_\alpha^2$. With $C = 0$ and $\alpha = 0.025$,
 
 $$
-n^\ast \;=\; e^{z_\alpha^2} - 1 \;=\; e^{3.84} - 1 \;\approx\; 46.
+q^\ast \;=\; e^{z_\alpha^2} - 1 \;=\; e^{3.84} - 1 \;\approx\; 46.
 $$ {#eq-crossing}
 
-Here $n$ is measured in units of the prior's information, so that $L_n = \log(1 + I_n\tau^2) = \log(1 + n)$. The exact Gaussian expression of @eq-bf-gauss gives the crossing at $I_n\tau^2 = 41.6$, close to the asymptotic 46. Once the data carry about forty to fifty times the information in the prior, the uncalibrated point-null Bayes rule needs stronger data than the fixed-level test does.
+The exact Gaussian expression of @eq-bf-gauss gives the crossing at $I_n\tau^2 = 41.6$, close to the asymptotic 46. Once the data carry about forty to fifty times the information in the prior, the uncalibrated point-null Bayes rule needs stronger data than the fixed-level test does.
 
 The trial size at which this happens depends on the prior scale. For a prior of $\tau = 0.25$ on the log hazard ratio, the asymptotic crossing of 46 corresponds to $I_n > 730$ and about 2,900 events (the exact 41.6 gives 666 and about 2,660). That is the size of a large cardiovascular outcome trial, and many confirmatory trials are smaller. The trial of about 1,600 events in @sec-evidence-gaussian, with $I_n\tau^2 = 25$, is below the crossing. With a larger $\tau$ the crossing comes at fewer events, and with a smaller $\tau$ at more.
 :::
@@ -241,7 +242,7 @@ The trial size at which this happens depends on the prior scale. For a prior of 
 
 ```{r}
 #| label: fig-tolls
-#| fig-cap: "The bars of the fixed-level test and the Bayes rule. The fixed-level test acts when $Z^2$ exceeds the constant 3.84 (one-sided $\\alpha = 0.025$). The Bayes rule with prior odds 1 to 1 (solid curve) acts when $Z^2$ exceeds the Ockham bar, which grows like the logarithm of the information. The two cross where the information is about 42 times the prior information (vertical line). The dashed curve shows the bar when the prior odds on the null are 4 to 1 ($C = 2\\log 4$)."
+#| fig-cap: !expr sprintf("The bars of the fixed-level test and the Bayes rule. The one-sided test acts when $Z > 0$ and $Z^2 \\ge z_\\alpha^2$, where $z_\\alpha^2 \\approx %.2f$ at $\\alpha = 0.025$. With equal error costs the symmetric Bayes rule acts when $Z^2$ reaches the curve for the specified prior odds. A claim of benefit also requires $Z > 0$. The solid curve (equal prior odds) grows like the logarithm of the information and crosses the fixed bar at $q \\approx %.0f$ (vertical line). The dashed curve is for prior odds of 4 to 1 on the null ($C = 2\\log 4$). On the horizontal axis $I$ denotes total information $I_n$.", qnorm(0.975)^2, crossing_n())
 k <- 10^seq(0, 4, length.out = 400); z2 <- qnorm(0.975)^2; kc <- crossing_n()
 d <- data.frame(k = rep(k, 2), bar = c(bayes_bar(k, 1), bayes_bar(k, 4)),
   rule = rep(c("Bayes rule, prior odds 1:1", "Bayes rule, prior odds on null 4:1"), each = length(k)))
@@ -251,9 +252,9 @@ ggplot(d, aes(k, bar, linetype = rule)) + geom_line() + geom_hline(yintercept = 
   labs(x = "information relative to the prior, q = Iτ²", y = "required Z squared", linetype = NULL) + theme_bw()
 ```
 
-At a single look, the uncalibrated point-null Bayes rule needs a larger $Z_n^2$ than the unadjusted fixed-level test once information times prior variance exceeds about 41.6. That takes a few dozen observations for a unit-information prior and far more at the prior scales used for hazard ratios. In this normal model, a Bayesian bar calibrated to the same type I error is not lower at a single look, whatever fixed prior is used (@sec-evidence-informativeprior). The gains of Bayesian adaptive designs come from monitoring and multiple arms, and from prior information where strict control of the type I error is relaxed (@sec-sequential, @sec-multiplicity, @sec-borrowing).
+At a single look and with equal prior odds, the uncalibrated point-null Bayes rule needs a larger $Z_n^2$ than the unadjusted fixed-level test once information times prior variance exceeds about `r sprintf("%.1f", kc)`. That takes a few dozen observations for a unit-information prior and far more at the prior scales used for hazard ratios. In this normal model, a Bayesian bar calibrated to the same type I error is not lower at a single look, whatever fixed prior is used (@sec-evidence-informativeprior). The gains of Bayesian adaptive designs come from monitoring and multiple arms, and from prior information where strict control of the type I error is relaxed (@sec-sequential, @sec-multiplicity, @sec-borrowing).
 
-Both bars above are for a decision made once, at a prespecified sample size. If the data are looked at repeatedly and the type I error has to hold at every stopping time, the bar has to rise again. For the symmetric normal-mixture Bayes factor of this chapter, moving the threshold from $b = 1$ to $b = 1/\alpha$ raises the bar on $Z_n^2$ by $2\log(1/\alpha)(1 + 1/q)$, which tends to the constant $2\log(1/\alpha) = 7.38$ at $\alpha = 0.025$ as the information grows. That this threshold controls the error at every stopping time follows from Ville's inequality for test martingales.
+Both bars above are for a decision made once, at a prespecified sample size. For repeated looks, raising the Bayes factor threshold is one way to control the type I error at every stopping time. With independent Gaussian score increments and a fixed prior under the alternative, the Bayes factor is a test martingale at $\theta = 0$. A superiority claim also requires $Z_n > 0$, and with looks at prespecified information times the chance of ever crossing in that direction, over all $\theta \le 0$, is largest at $\theta = 0$. For the symmetric normal-mixture Bayes factor of this chapter, moving the threshold $b$ in "act when $\mathrm{BF}_{10} \ge b$" from $b = 1$ to $b = 1/\alpha$ raises the bar on $Z_n^2$ by $2\log(1/\alpha)(1 + 1/q)$, which tends to the constant $2\log(1/\alpha) = 7.38$ at $\alpha = 0.025$ as the information grows. That this threshold controls the error at every stopping time follows from Ville's inequality for test martingales.
 
 The increase of 7.38 is a large-information approximation for this normal mixture. It is not a minimum that every sequentially valid method must meet: other e-processes, such as those behind iterated-logarithm confidence sequences, behave differently. @sec-evalues develops the construction. @sec-sequential treats the three bars $z_\alpha^2$, $\log n$ and $\log n + 2\log(1/\alpha)$ as three deviation scales and compares them with the group sequential boundaries (Pocock, O'Brien-Fleming, Lan-DeMets).
 
@@ -271,8 +272,8 @@ A protocol written in the traditional style states a fixed-level test and a samp
 
 | | Fixed-level z test | Bayes factor rule |
 |--------------------------|------------------------------|--------------------------------------------|
-| Quantity compared with a bar | $Z_n$ against $z_\alpha$ ($Z_n^2$ against $z_\alpha^2$ when $Z_n > 0$) | $\mathrm{BF}_{10}$ against $\pi_0/\pi_a$, or $Z_n^2$ against $L_n + C$ |
-| Bar depends on $n$? | No | Yes, like $\log n$ |
+| Quantity compared with a bar | $Z_n$ against $z_\alpha$ ($Z_n^2$ against $z_\alpha^2$ when $Z_n > 0$) | With equal error costs, $\mathrm{BF}_{10}$ against $\pi_0/\pi_a$, or $Z_n^2$ against $(1 + 1/q)(L_n + C)$. A one-sided claim also requires $Z_n > 0$. |
+| Bar depends on $n$? | No | The Bayes factor cutoff is fixed. The bar on $Z_n^2$ grows like $\log n$ at large information. |
 | Needs a prior? | No | Yes: $\tau$ and $\pi_0/\pi_a$ |
 | Type I error | $\alpha$, by construction | Computed analytically in this normal model; by simulation for complex designs |
 | What the regulator asks | Is $\alpha$ spent correctly? | What are the operating characteristics, and why this prior? |
@@ -283,7 +284,7 @@ A frequentist analysis of a test reports the type I error $\alpha$ and the power
 
 ### The Bayes risk of a test {#sec-evidence-bayesrisk}
 
-Let $D(y) = 1$ declare the treatment effective. Let $\pi_0 = \Pr(H_0)$, let the effect have density $g(\theta)$ under $H_1$, and let the loss be $\ell_1$ for approving a useless drug and $\ell_0$ for withholding a useful one (zero otherwise). The Bayes risk of $D$ is its expected loss over both the parameter and the data,
+Let $D(y) = 1$ select $H_1$ and $D(y) = 0$ select $H_0$. Let $\pi_0 = \Pr(H_0)$ and let the effect have density $g(\theta)$ under $H_1$. The loss is $\ell_1$ for selecting $H_1$ when $H_0$ holds and $\ell_0$ for selecting $H_0$ when $H_1$ holds, with zero loss for a correct decision. The Bayes risk of $D$ is its expected loss over both the parameter and the data,
 
 $$
 r(D) \;=\; \pi_0\,\ell_1\,\alpha(D) \;+\; (1-\pi_0)\,\ell_0 \int \beta_\theta(D)\, g(\theta)\, d\theta .
@@ -299,7 +300,7 @@ or equivalently, reject when the posterior probability of $H_0$ falls below $\el
 
 This rule chooses between a point null and a symmetric alternative. The alternative $N(0,\tau^2)$ puts mass on harmful effects, so $\Pr(H_1\mid y)$ is not the benefit probability $\Pr(\theta>a\mid y)$ of the FDA criterion in @eq-fda. A rule for approving on benefit needs hypotheses and losses that separate beneficial from harmful effects, and restricting this rule to $Z_n>0$ does not preserve its optimality.
 
-The Neyman-Pearson lemma [@neyman1933problem] is a statement about the same rules. Minimizing the type II error at a simple alternative $\theta_1$ subject to $\alpha(D) \le \alpha$ is the same as minimizing $\beta_{\theta_1}(D) + \lambda\,\alpha(D)$ for some multiplier $\lambda \ge 0$, which is the Bayes risk with $g$ a point mass, $(1-\pi_0)\ell_0 = 1$ and $\pi_0 \ell_1 = \lambda$. So every most powerful test is a Bayes rule for some prior odds and loss ratio, and the likelihood-ratio cutoff $k_\alpha$ is the threshold $b$ of @eq-bayes-rule, the product of the prior odds and the loss ratio. A trialist who fixes $\alpha$ has chosen this product without saying so.
+The Neyman-Pearson lemma [@neyman1933problem] is a statement about the same rules. Minimizing the type II error at a simple alternative $\theta_1$ subject to $\alpha(D) \le \alpha$ is the same as minimizing $\beta_{\theta_1}(D) + \lambda\,\alpha(D)$ for some multiplier $\lambda \ge 0$, which is the Bayes risk with $g$ a point mass, $(1-\pi_0)\ell_0 = 1$ and $\pi_0 \ell_1 = \lambda$. For these two simple hypotheses, the most powerful level-$\alpha$ test rejects when the likelihood ratio exceeds a cutoff $k_\alpha$, and it is the Bayes rule of @eq-bayes-rule with $b = k_\alpha$. With discrete data the test may have to randomize at the cutoff. Given the sampling model, the alternative and the design, the cutoff therefore fixes the product of prior odds and loss ratio under which the test is optimal. The level $\alpha$ alone does not fix that product.
 
 ### What a fixed level implies as information grows {#sec-evidence-implied}
 
@@ -329,7 +330,7 @@ With equal odds and loss ($b = 1$), the exact bar on $|Z_n|$ is $\sqrt{(1 + 1/q)
 
 ```{r}
 #| label: tbl-bayes-type1
-#| tbl-cap: "The Bayes rule ($\\mathrm{BF}_{10} > 1$, equal prior odds, unit-information prior $N(0, 1)$, $q = n$) against the fixed 5% test. The exact bar is $\\sqrt{(1 + 1/q)\\log(1 + q)}$. Risk is the Bayes risk of @eq-bayes-risk with $\\pi_0 = 0.5$ and equal losses."
+#| tbl-cap: "The Bayes rule ($\\mathrm{BF}_{10} > 1$, equal prior odds, unit-information prior $N(0, 1)$, $q = n$) against the fixed two-sided 5% test ($|Z| \\ge 1.96$). The exact bar is $\\sqrt{(1 + 1/q)\\log(1 + q)}$. Risk is the Bayes risk of @eq-bayes-risk with $\\pi_0 = 0.5$ and equal losses."
 tb <- decide_bayes_type1_table(n = c(10, 100, 1e3, 1e4), tau = 1)
 rk_fix <- decide_bayes_risk(b = 1.96, q = tb$q)
 rk_bay <- decide_bayes_risk(b = tb$bar_exact, q = tb$q)
@@ -337,7 +338,7 @@ knitr::kable(data.frame(n = tb$n, `Bayes bar` = tb$bar_exact, `Type I error, Bay
              col.names = c("$n$", "Bayes bar", "Type I error, Bayes rule", "Risk, 5% test", "Risk, Bayes rule"))
 ```
 
-The two rules have the same risk near the crossing and then separate. The fixed-level test has Bayes risk at least $\pi_0\ell_1\alpha$ for every $n$, because its type I error stays at $\alpha$. For the Bayes rule both error rates tend to zero, and the risk with them. The type I error falls by the approximation above, and the type II error falls at each $\theta \neq 0$ because the statistic grows like $\sqrt{n}\,\theta$ while the bar grows like $\sqrt{\log n}$. The calculation is for the two-sided point-null problem. The one-sided confirmatory rule of the protocol is a different decision problem, and this section does not derive its Bayes rule.
+The two rules have the same risk near the crossing and then separate. The Bayes risk of the fixed-level test never falls below $\pi_0\ell_1$ times its type I error, which stays at about 0.05 for every $n$. For the Bayes rule both error rates tend to zero, and the risk with them. The type I error falls by the approximation above, and the type II error tends to zero at each $\theta \neq 0$ because the statistic grows like $\sqrt{n}\,|\theta|$ while the bar grows like $\sqrt{\log n}$. The calculation is for the two-sided point-null problem. The one-sided confirmatory rule of the protocol is a different decision problem, and this section does not derive its Bayes rule.
 
 ### Which error matters more {#sec-evidence-lossratio}
 
@@ -352,13 +353,13 @@ knitr::kable(data.frame(lr$pstar, lr$ratio), digits = c(3, 0), col.names = c("Th
 
 A threshold of `r lr$pstar[1]` says that approving a useless drug is `r round(lr$ratio[1])` times worse than withholding a useful one, and a threshold of `r lr$pstar[3]` says `r round(lr$ratio[3])` times. A fixed $\alpha$ leaves this judgment unstated. Once it is written as a ratio, the sponsor and the regulator can ask whether a false approval in this indication is really 100 or 200 times worse than a false rejection.
 
-The 0.975 in the table is a threshold on $\Pr(H_1\mid y)$ in the point-null model. It is not interchangeable with the 0.975 threshold on the benefit probability of a continuous model, which equals a one-sided 0.025 only under the flat-prior, normal, single-look conditions of @sec-decision-decision.
+The 0.975 in the table is a threshold on $\Pr(H_1\mid y)$ in the point-null model. It is not interchangeable with the 0.975 threshold on the benefit probability of a continuous model, which equals a one-sided 0.025 under the flat-prior, normal, single-look conditions of @sec-decision-decision.
 
 The ratio depends on the disease and the drug. In a refractory cancer with no effective therapy, delay costs months of life and a false approval of a drug that does little harm costs relatively little, so the ratio is small and the threshold can be lower. For a preventive drug taken for years by millions of healthy people, a false approval exposes a large population to side effects for no benefit while delay costs each person little, so the threshold should be higher. In a pandemic vaccine the cost of delay is counted in deaths per week, and the ratio is small even though the population is large. @isakov2019 did this calculation across diseases with burden-of-disease data and found that the best threshold differs by disease, so a single conventional $\alpha$ cannot be the Bayes rule for all of them.
 
 ### The Jeffreys table, in terms of $q$ {#sec-evidence-jeffreys}
 
-@jeffreys1939theory derived a growing bar for a normal mean with a Cauchy prior justified by invariance. To leading order in $n$ the Bayes factor in favor of the null is $K = \sqrt{\pi n/2}\,\exp(-t^2/2)$, which falls through one at $t_{\mathrm{crit}} = \sqrt{\log(\pi n/2)}$. The approximation needs a large $n$: evaluated exactly, the Cauchy Bayes factor at $t_{\mathrm{crit}}$ is `r sprintf("%.2f", decide_jeffreys_k_exact(sqrt(log(pi * 10 / 2)), 10))` at $n = 10$ and `r sprintf("%.3f", decide_jeffreys_k_exact(sqrt(log(pi * 1e3 / 2)), 1e3))` at $n = 10^3$. @tbl-jeffreys restates the criterion in terms of $q$ beside the exact bar of the normal-mixture rule of @sec-evidence-twobars, which the rest of the chapter uses.
+@jeffreys1939theory derived a growing bar for a normal mean with a Cauchy prior justified by invariance. With $\sigma$ known, write $t = \sqrt{n}\,\hat\theta/\sigma$ and put a standard Cauchy prior on $\theta/\sigma$. To leading order in $n$, the Bayes factor in favor of the null is $K = \sqrt{\pi n/2}\,\exp(-t^2/2)$, which falls through one at $t_{\mathrm{crit}} = \sqrt{\log(\pi n/2)}$. The approximation needs a large $n$: evaluated exactly, the Cauchy Bayes factor at $t_{\mathrm{crit}}$ is `r sprintf("%.2f", decide_jeffreys_k_exact(sqrt(log(pi * 10 / 2)), 10))` at $n = 10$ and `r sprintf("%.3f", decide_jeffreys_k_exact(sqrt(log(pi * 1e3 / 2)), 1e3))` at $n = 10^3$. @tbl-jeffreys restates the criterion in terms of $q$ beside the exact bar of the normal-mixture rule of @sec-evidence-twobars, which the rest of the chapter uses.
 
 ```{r}
 #| label: tbl-jeffreys
@@ -369,13 +370,13 @@ knitr::kable(data.frame(jt$q, jt$t_crit, jt$p_two_sided, jt$t_strong, jt$bar_mix
              col.names = c("$q = n$", "$t_{\\text{crit}}$", "$p$", "$t$ at $K^{-1} = 10$", "Normal bar, $\\mathrm{BF} = 1$", "Normal bar, $\\mathrm{BF} = 10$", "Conventional"))
 ```
 
-The bar depends on the prior scale as well as on $n$, because both enter through $q$. The Cauchy and the normal are different priors, and their bars differ: at $q = 10$ the table gives approximately 1.66 and 1.62, where the first is the asymptotic Cauchy threshold, whose exact crossing at $n = 10$ is `r sprintf("%.2f", uniroot(function(t) decide_jeffreys_k_exact(t, 10) - 1, c(1, 3))$root)`. A prior concentrated on the small effects that cardiovascular trials target moves the same bar to much larger $n$. Under a unit-information prior the Cauchy bar passes 1.96 at $n \approx 30$. With $\tau = 0.25$ the rows read at $q = n/16$, so it does so at $n \approx 475$. For a hazard ratio, where four events carry one unit of information, that is about 1,900 events, and the exact normal bar needs the 2,660 or so of @sec-evidence-twobars.
+The bar depends on the prior scale as well as on $n$, because both enter through $q$. The Cauchy and the normal are different priors, and their bars differ: at $q = 10$ the table gives approximately 1.66 and 1.62, where the first is the asymptotic Cauchy threshold, whose exact crossing at $n = 10$ is `r sprintf("%.2f", uniroot(function(t) decide_jeffreys_k_exact(t, 10) - 1, c(1, 3))$root)`. A prior concentrated on the small effects that cardiovascular trials target moves the same bar to much larger $n$. For a Cauchy prior of scale $\tau$, write $q = I_n\tau^2$. At $t = 1.96$ the large-information approximation gives $K = 1$ at $q \approx `r qa <- 2 * exp(1.96^2) / pi; round(qa)`$, and the exact integral gives $K = 1$ at $q \approx `r qc <- uniroot(function(q) decide_jeffreys_k_exact(1.96, q) - 1, c(5, 60))$root; round(qc)`$. With unit observation variance and $\tau = 0.25$, these correspond to $n \approx `r round(qa / 0.25^2)`$ and $n \approx `r round(qc / 0.25^2)`$, respectively. With the same scale on the log hazard ratio and $I_n \approx d/4$, the approximation gives about `r format(round(4 * qa / 0.25^2, -2), big.mark = ",")` events and the exact Cauchy calculation about `r format(round(4 * qc / 0.25^2, -2), big.mark = ",")`. The exact normal bar crosses at about `r format(round(4 * crossing_n() / 0.25^2, -1), big.mark = ",")` events (@sec-evidence-twobars).
 
 The calculation also takes the null to be an effect of exactly zero, which is a convenience. Against an interval null of clinically negligible effects both hypotheses spread their prior over a range of effects, so each pays an Ockham penalty and the two penalties can cancel. The resulting bar then depends on the interval and the priors chosen, and we claim no general growth rate for it.
 
 ### Lindley information and the Ockham penalty {#sec-evidence-lindleyinfo}
 
-@lindley1956information defined the information in an experiment as the expected reduction in entropy from prior to posterior, the mutual information between $\theta$ and the data. For a normal mean with prior variance $\tau^2$ and data of precision $n/\sigma^2$ it is $\tfrac12\log(1 + q)$, half of the Ockham penalty $L_n = \log(1 + I_n\tau^2)$ that sets the Bayes bar. The Bayes factor penalizes the alternative by the amount of information that an experiment of this size could deliver about $\theta$, and the bar on $Z_n^2$ rises like $\log n$ because the information does. With $\tau = 0.25$ and $\sigma = 1$ a trial delivers `r paste(sprintf("%.1f", 0.5 * log2(1 + c(50, 200, 800, 3200) * 0.25^2)), collapse = ", ")` bits at $n = 50$, 200, 800 and 3,200: each quadrupling of the trial adds about one bit.
+@lindley1956information defined the information in an experiment as the expected reduction in entropy from prior to posterior, the mutual information between $\theta$ and the data. For a normal mean with a normal prior of variance $\tau^2$ and data of precision $n/\sigma^2$ it is $\tfrac12\log(1 + q)$, half of the Ockham penalty $L_n = \log(1 + I_n\tau^2)$ that sets the Bayes bar. The Bayes factor penalizes the alternative by the amount of information that an experiment of this size could deliver about $\theta$, and the bar on $Z_n^2$ rises like $\log n$ because the information does. With $\tau = 0.25$ and $\sigma = 1$, measured in bits ($\tfrac12\log_2(1 + q)$), a trial delivers `r paste(sprintf("%.1f", 0.5 * log2(1 + c(50, 200, 800, 3200) * 0.25^2)), collapse = ", ")` bits at $n = 50$, 200, 800 and 3,200: each quadrupling of the trial adds about one bit.
 
 ## From p-values to posterior probabilities of benefit {#sec-evidence-posterior}
 
@@ -401,7 +402,7 @@ $$
 \Pr(\theta > a \mid \hat\theta) \;=\; \Phi\!\left(\frac{\hat\theta - a}{s}\right).
 $$
 
-For the threshold $a = 0$, this is $\Phi(Z_n)$, which exceeds $c = 0.975$ exactly when $Z_n > 1.96$, that is, when the one-sided p-value is below 0.025. A flat-prior posterior probability of benefit is one minus the one-sided p-value. The first is a probability about the effect, given the data, and the second a probability of the data, given no effect, but a trial that succeeds by one succeeds by the other. The statistical analysis plan (SAP) can use this as a cross-check: a Bayesian analysis with a weak prior should come out close to the frequentist analysis of the same trial. For the same reason the credible intervals of @sec-bayes match the confidence interval of the clinical study report to the second decimal for large trials.
+For the threshold $a = 0$, this is $\Phi(Z_n)$, which exceeds $c = 0.975$ exactly when $Z_n > 1.96$, that is, when the one-sided p-value is below 0.025. A flat-prior posterior probability of benefit is one minus the one-sided p-value. The first is a probability about the effect, given the data, and the second a probability of the data, given no effect, but a trial that succeeds by one succeeds by the other. The statistical analysis plan (SAP) can use this as a cross-check: a Bayesian analysis with a weak prior should come out close to the frequentist analysis of the same trial. For the same reason, in this normal model the flat-prior credible interval equals the confidence interval, and with a weak prior the credible intervals of @sec-bayes come close to it in large trials.
 
 ### The mapping from $(a, c)$ to type I error {#sec-evidence-mapping}
 
@@ -423,15 +424,15 @@ It follows that:
 s <- 0.10; a <- c(0, 0.05, 0.10, 0.15, 0.20)
 knitr::kable(data.frame(a = a, `a/s` = a / s, `alpha at c=0.975` = type1_posterior_flat(a, 0.975, s),
   `alpha at c=0.90` = type1_posterior_flat(a, 0.90, s), `c giving alpha=0.025` = calibrate_c_flat(a, s),
-  check.names = FALSE), digits = c(2, 2, 4, 4, 3),
+  check.names = FALSE), digits = c(2, 2, 5, 4, 3),
   col.names = c("$a$", "$a/s$", "$\\alpha$ at $c = 0.975$", "$\\alpha$ at $c = 0.90$", "$c$ giving $\\alpha = 0.025$"))
 ```
 
-In @tbl-ac, raising the threshold from $a = 0$ to one standard error ($a = 0.10$) lowers the type I error of the $c = 0.975$ rule from 0.025 to 0.0015. That is much stricter than needed, and the calibrating $c$ falls to 0.83. At two standard errors ($a = 0.20$) it falls to 0.48, because a threshold two standard errors above zero is itself about as demanding as the frequentist boundary and little extra probability is needed on top of it. A pair $(a, c)$ has no type I error until it is attached to a sample size and a model, so $c$ has to be calibrated for the design at hand, by algebra in simple models or by simulation in complex designs.
+In @tbl-ac, raising the threshold from $a = 0$ to one standard error ($a = 0.10$) lowers the type I error of the $c = 0.975$ rule from 0.025 to `r sprintf("%.4f", type1_posterior_flat(0.1, 0.975, s))`. That is much stricter than needed, and the calibrating $c$ falls to `r sprintf("%.2f", calibrate_c_flat(0.1, s))`. At two standard errors ($a = 0.20$) it falls to `r sprintf("%.2f", calibrate_c_flat(0.2, s))`, because a threshold two standard errors above zero is itself about as demanding as the frequentist boundary and little extra probability is needed on top of it. A pair $(a, c)$ has no type I error until it is attached to a sample size and a model, so $c$ has to be calibrated for the design at hand, by algebra in simple models or by simulation in complex designs.
 
 ### An informative prior changes the mapping {#sec-evidence-informativeprior}
 
-A Bayesian design often uses prior information, or at least a skeptical prior that shrinks the estimate toward zero. With a prior $\theta \sim N(0,\tau^2)$ the posterior is normal with mean $w\hat\theta$ and variance $w s^2$, where $w = \tau^2/(\tau^2 + s^2)$ is the weight on the data. The criterion becomes $\hat\theta > (a + z_c\sqrt{w}\, s)/w$, so at a given $c$ a skeptical prior requires a larger observed effect. The type I error at $\theta = 0$ falls, and so does the power.
+A Bayesian design often uses prior information, or at least a skeptical prior that shrinks the estimate toward zero. With a prior $\theta \sim N(0,\tau^2)$ the posterior is normal with mean $w\hat\theta$ and variance $w s^2$, where $w = \tau^2/(\tau^2 + s^2)$ is the weight on the data. The criterion becomes $\hat\theta > (a + z_c\sqrt{w}\, s)/w$, so at a given $c > 0.5$, with $a \ge 0$, a skeptical prior requires a larger observed effect. The type I error at $\theta = 0$ falls, and so does the power.
 
 ```{r}
 #| label: tbl-skeptic
@@ -443,15 +444,15 @@ knitr::kable(data.frame(prior = c("Flat ($\\tau = 100$)", "Skeptical, $\\tau = 0
   col.names = c("Prior", "Type I error", "Power at 0.3", "$c$ for $\\alpha = 0.025$"))
 ```
 
-The first row of @tbl-skeptic is the traditional trial: $\alpha = 0.025$ and the power of a one-sided z test at three standard errors, 0.85. With the skeptical priors the same $c = 0.975$ is a stricter criterion. The type I error falls to 0.014 under $\tau = 0.2$ and to 0.003 under $\tau = 0.1$, and power falls with it, to 0.79 and 0.59. Lowering $c$ to 0.96 and 0.92 returns the type I error to 0.025 and the power to 0.85. The calibrated rule is then *exactly* the flat-prior test, because with a normal prior and a known variance the one-sided criterion is a z test with a different cutoff.
+To the precision shown, the first row of @tbl-skeptic agrees with the one-sided z test at $\alpha = 0.025$, whose power at three standard errors is `r sprintf("%.2f", power_one_sided(3))`. With the skeptical priors the same $c = 0.975$ is a stricter criterion. The type I error falls to `r sprintf("%.3f", type1_posterior_normal(0, 0.975, 0.1, 0.2))` under $\tau = 0.2$ and to `r sprintf("%.3f", type1_posterior_normal(0, 0.975, 0.1, 0.1))` under $\tau = 0.1$, and power falls with it, to `r sprintf("%.2f", power_posterior_normal(0, 0.975, 0.1, 0.2, 0.3))` and `r sprintf("%.2f", power_posterior_normal(0, 0.975, 0.1, 0.1, 0.3))`. The last column shows the calibrated cutoffs $c = \Phi(\sqrt{w}\,z_\alpha)$ rounded to `r sprintf("%.3f", calibrate_c_normal(0, 0.1, 0.2))` and `r sprintf("%.3f", calibrate_c_normal(0, 0.1, 0.1))` for the two skeptical priors. Using the unrounded cutoffs restores the type I error to 0.025 and power to `r sprintf("%.2f", power_one_sided(3))`. The calibrated rule is then *exactly* the flat-prior test, because with a normal prior and a known variance the one-sided criterion is a z test with a different cutoff.
 
-The same holds in this scalar normal model with known variance for any fixed prior that makes the posterior benefit probability strictly increasing in the estimate, which means any nondegenerate prior with mass on both sides of zero, including normal priors with a shifted mean and mixtures. Once $c$ is calibrated, the rejection region is that of the $Z$ test. More complex sampling models, nuisance parameters, and multi-arm or sequential decision rules require separate evaluation by simulation (@sec-simulation).
+The same holds in this scalar normal model with known variance for any fixed prior that puts positive probability on both $\theta \le a$ and $\theta > a$, such as a normal prior with a shifted mean or a mixture of normals, because the posterior probability of benefit then increases strictly with the estimate. Once $c$ is calibrated, the rejection region is that of the $Z$ test. More complex sampling models, nuisance parameters, and multi-arm or sequential decision rules require separate evaluation by simulation (@sec-simulation).
 
 A Bayesian design can gain efficiency through repeated posterior analyses or multiple arms, with a specified prior and calibration by simulation. In this normal model an informative prior adds no power at a single look once the rule is calibrated to the same type I error rate (@sec-priors, @sec-borrowing). Without calibration, an informative prior can make the type I error higher or lower than 0.025, depending on the prior and the criterion. For example, a prior $N(0.01, 0.1^2)$ with $s = 0.1$ and $c = 0.975$ gives about 0.004. A regulator will then ask for the justification the FDA draft recommends in sections V.A and V.F: a prespecified prior, and a demonstration that conclusions do not depend too strongly on it.
 
 ### A worked comparison
 
-Consider a two-arm trial of a new therapy with a continuous outcome in which the estimated effect is 0.28 (in units of the outcome's standard deviation) with standard error $s = 0.10$, so $Z = 2.8$ and the one-sided p-value is 0.0026. @tbl-one-trial summarizes this trial in six ways.
+Consider a two-arm trial of a new therapy with a continuous outcome in which the estimated effect is 0.28 (in units of the outcome's standard deviation) with standard error $s = 0.10$, so $Z = 2.8$ and the one-sided p-value is `r sprintf("%.4f", 1 - pnorm(2.8))`. @tbl-one-trial summarizes this trial in six ways.
 
 ```{r}
 #| label: tbl-one-trial
@@ -461,12 +462,12 @@ bf <- bf10_normal(z, 0.25^2 / s^2)
 out <- c("One-sided p-value" = p1, "$\\Pr(\\theta > 0 \\mid \\text{data})$, flat prior" = pnorm(z),
   "$\\Pr(\\theta > 0.1 \\mid \\text{data})$, flat prior" = pnorm((est - 0.1) / s), "Bayes factor $\\mathrm{BF}_{10}$, $\\tau = 0.25$" = bf,
   "$\\Pr(H_0 \\mid \\text{data})$ from that Bayes factor" = posterior_null(log(bf), 0.5), "Largest $\\mathrm{BF}_{10}$ over priors (SBB)" = 1 / min_bf(2 * p1))
-knitr::kable(data.frame(names(out), sprintf(c("%.4f", "%.3f", "%.3f", "%.1f", "%.3f", "%.1f"), out)), col.names = c("Summary", "Value"), align = "lr")
+knitr::kable(data.frame(names(out), sprintf(c("%.4f", "%.4f", "%.3f", "%.1f", "%.3f", "%.1f"), out)), col.names = c("Summary", "Value"), align = "lr")
 ```
 
-The one-sided p-value of 0.0026 is below 0.025, and the lower confidence limit is above zero. The flat-prior posterior probability of benefit, 0.9974, is one minus that p-value. If the criterion has a minimum clinically relevant benefit of $a = 0.10$, the posterior probability that the effect exceeds it is 0.964, which clears $c = 0.95$ but not 0.975. The same data therefore meet or miss the success criterion depending on how the sponsor set $(a, c)$ in advance, which is why the FDA draft recommends that the criterion be prespecified and why this book calibrates it. For sensitivity to the prior, see the ANDROMEDA-SHOCK reanalysis in @sec-reanalyses-andromeda.
+The one-sided p-value of `r sprintf("%.4f", p1)` is below 0.025, and the lower confidence limit is above zero. The flat-prior posterior probability of benefit, `r sprintf("%.4f", pnorm(z))`, is one minus that p-value. If the criterion has a minimum clinically relevant benefit of $a = 0.10$, the posterior probability that the effect exceeds it is `r sprintf("%.3f", pnorm((est - 0.1) / s))`, which clears $c = 0.95$ but not 0.975. The same data therefore meet or miss the success criterion depending on how the sponsor set $(a, c)$ in advance, which is why the FDA draft recommends that the criterion be prespecified and why this book calibrates it. For sensitivity to the prior, see the ANDROMEDA-SHOCK reanalysis in @sec-reanalyses-andromeda.
 
-The Bayes factor of about 11 in favor of the alternative, under the stated prior, corresponds to a posterior probability of the null near 8% from even prior odds, far larger than the p-value of 0.0026 suggests. It is within the calibration bound of @sec-evidence-calibration, which allows at most 13.6 for $\mathrm{BF}_{10}$.
+The Bayes factor of about `r round(bf)` in favor of the alternative, under the stated prior, corresponds to a posterior probability of the null near `r round(100 * posterior_null(log(bf), 0.5))`% from even prior odds, far larger than the p-value of `r sprintf("%.4f", p1)` suggests. It is within the calibration bound of @sec-evidence-calibration, which allows at most `r sprintf("%.1f", 1 / min_bf(2 * p1))` for $\mathrm{BF}_{10}$.
 
 ## Side by side: what changes in the protocol {#sec-evidence-sidebyside}
 
@@ -476,14 +477,14 @@ The Bayes factor of about 11 in favor of the alternative, under the stated prior
 | What is fixed in the protocol | $\alpha$, test statistic, sample size from power | $a$, $c$, prior, model, sample size by calculation or simulation |
 | What the number means | Chance of data this extreme if no effect | Probability, given data and prior, that the effect exceeds $a$ |
 | Needs a prior | No | Yes, prespecified (FDA draft V.A) |
-| Flat prior, $a = 0$, $c = 1-\alpha$ | The same decision | The same decision |
+| Single normal analysis with known variance, flat prior, $a=0$, $c=1-\alpha$ | The same decision | The same decision |
 | Type I error | By construction | By calibration, evaluated analytically or by simulation (@sec-simulation) |
 | Threshold for a clinically relevant effect | Separate: the effect estimate and its interval | Built into the criterion through $a$ |
-| Behavior as $n \to \infty$ | Can declare trivial effects significant | With $a > 0$, the chance of success tends to 1 for a true effect above $a$ and to 0 for one below it |
+| Behavior as $n \to \infty$ at a single final analysis | Can declare trivial effects significant | With $a > 0$ and $0 < c < 1$ both fixed and a posterior that concentrates at the true effect, the chance of success tends to 1 above $a$ and to 0 below it |
 | What the regulator asks | Was $\alpha$ preserved? Multiplicity? | Operating characteristics, prior justification, sensitivity analysis |
 | Where it is the better choice | Single look, no usable prior, sponsor not committing to simulation | Informative prior, adaptive monitoring, multiple arms |
 
-@tbl-running-trial gives the quantities of this chapter for the running trial of @sec-two-groups (45 of 100 against 30 of 100, $z = 2.19$).
+@tbl-running-trial gives the quantities of this chapter for the running trial of @sec-testing, analyzed with flat priors in @sec-two-groups (45 of 100 against 30 of 100, $z = `r sprintf("%.2f", z_test_binary(30, 45, 100))`$).
 
 ```{r}
 #| label: tbl-running-trial
@@ -495,7 +496,7 @@ knitr::kable(data.frame(Quantity = c("One-sided p-value", "Two-sided p-value", "
   Value = c(sprintf("%.4f", p1), sprintf("%.4f", p2), sprintf("%.4f", pp), sprintf("%.3f", b01), sprintf("%.1f", 1 / b01), sprintf("%.2f", b01 / (1 + b01)))))
 ```
 
-The flat-prior posterior probability is close to one minus the one-sided p-value. The minimum Bayes factor calibrates the two-sided p-value: no prior in the class can give more than about `r round(1 / b01, 1)` to 1 for the alternative, and from even prior odds the null keeps at least `r round(100 * b01 / (1 + b01))`%. A result that clears the 0.975 posterior threshold carries only modest evidence when read as a Bayes factor.
+The flat-prior posterior probability is close to one minus the one-sided p-value. The last three rows of @tbl-running-trial treat the two-sided p-value, by the normal approximation, as uniform under the null. Within the Sellke-Bayarri-Berger class this gives a Bayes factor of at most about `r round(1 / b01, 1)` to 1 for the alternative and, from even prior odds, a posterior probability of the null of at least about `r round(100 * b01 / (1 + b01))`%. A Bayes factor computed from the binomial counts themselves need not respect these bounds.
 
 For a single-look, fixed-sample confirmatory trial with no relevant prior information, a normal likelihood with known variance and a flat prior gives exactly the same decision as the p-value test. For binomial outcomes, as in this example, the agreement rests on a normal approximation. The Bayesian criterion also requires extra specification and evaluation of its operating characteristics.
 
@@ -512,10 +513,10 @@ A statistical analysis plan that uses a posterior-probability success criterion 
 
 ## Reading the four quantities together {#sec-evidence-together}
 
-- The p-value is how often a trial like this would look this good if the treatment did nothing. It is the tool for controlling the rate of false approvals across a program, and it is what the type I error requirement is about.
+- The p-value is the probability, under the null and the specified design, of a test statistic at least as extreme as the one observed. A valid p-value compared with a prespecified level controls the type I error for that test. Control across several claims or analyses depends on the joint testing and stopping rules (@sec-multiplicity, @sec-sequential).
 - The false positive risk is, among trials that reach significance at level $\alpha$, the share that tested drugs that do not work. It needs a prior probability that the drug works, and it explains why a fixed alpha is a different level of protection in different development settings.
 - The Bayes factor is how much the data favor a specific alternative over the null. It needs a prior under the alternative, and it carries an Ockham penalty that grows with the information, which is what produces Lindley's paradox.
-- The posterior probability of benefit is the probability, given the data and the prior, that the effect is at least $a$. With a normal likelihood, known variance, a flat prior and $a = 0$, the criterion with $c = 1 - \alpha$ is exactly the p-value test at level $\alpha$. With an informative prior, the type I error has to be computed for the design at hand, by algebra in simple models or by simulation in complex ones.
+- The posterior probability of benefit is the probability, given the data and the prior, that the effect exceeds $a$. With a normal likelihood, known variance, a flat prior and $a = 0$, the criterion with $c = 1 - \alpha$ is exactly the p-value test at level $\alpha$. With an informative prior, the type I error has to be computed for the design at hand, by algebra in simple models or by simulation in complex ones.
 
 The SAP should let readers recover all four from the same analysis, because they can point in different directions. A trial can have a p-value just under 0.025, a Bayes factor barely above one, and a 60% posterior probability of exceeding the clinically relevant threshold. ICH E9 recommends confidence intervals (section 5.5) and precise p-values (section 7.1). The FDA draft recommends reporting posterior results and design operating characteristics in section VIII. ICH E20 section 5.3 asks sponsors to justify the prior, decision criteria and adaptations.
 
@@ -531,7 +532,7 @@ Of the three examples below, two are post hoc reanalyses of trials already repor
 
 ### EOLIA: a p-value of 0.09 and its posterior probabilities
 
-EOLIA enrolled 249 patients with very severe acute respiratory distress syndrome and assigned each at random to early ECMO or conventional management. It was stopped early for futility [@combes2018]. Sixty-day mortality was 35% (44 of 124) with ECMO and 46% (57 of 125) with control, a relative risk of 0.76 (95% CI 0.55 to 1.04), $p = 0.09$. Thirty-five control patients (28%) crossed over to ECMO. By the convention discussed in @sec-evidence-asa the trial was "not significant."
+EOLIA enrolled 249 patients with very severe acute respiratory distress syndrome and assigned each at random to early ECMO or conventional management. It was stopped early for futility [@combes2018]. Sixty-day mortality was 35% (44 of 124) with ECMO and 46% (57 of 125) with control. The trial report gave a relative risk of 0.76 (95% CI 0.55 to 1.04) and $p = 0.09$. Thirty-five control patients (28%) crossed over to ECMO. By the convention discussed in @sec-evidence-asa the trial was "not significant."
 
 Goligher and colleagues reanalyzed it post hoc, to show the effect of the prior [@goligher2018]. Under a minimally informative prior, the posterior probability that ECMO lowers 60-day mortality (relative risk below 1) was 96%, with RR 0.78 and 95% credible interval 0.56 to 1.04. A strongly skeptical prior, worth 264 patients at RR 1.0, gave 88% (RR 0.88, 0.71 to 1.09). The probability was 99% under a moderately enthusiastic prior worth 264 patients at RR 0.78, and also 99% under a prior from a downweighted meta-analysis of earlier studies. The trial had been designed to detect an absolute reduction in mortality of 20 percentage points. The posterior probability of a reduction of at least 20 points was about 2% under the minimally informative prior.
 
@@ -545,14 +546,14 @@ A result just beyond the frequentist line ($p = 0.06$ two-sided against 0.05, or
 
 ### Zia and colleagues: from phase 2 to phase 3
 
-Zia and colleagues found that only 28% of phase 3 studies that repeated a regimen already tested in phase 2 were positive [@zia2005] (@sec-power-zia). That share does not tell us what fraction of the treatments were ineffective. It can arise, for example, when half of the treatments are truly effective, average power is 53.5% and the type I error is 2.5%. Nor does it tell us how much weight a phase 2 result should get as a prior, so a Bayesian design that borrows one (@sec-borrowing) has to justify its borrowing weight by other means.
+@zia2005 found that only 28% of phase 3 studies that repeated a regimen already tested in phase 2 were positive (@sec-power-zia). That share does not tell us what fraction of the treatments were ineffective. It can arise, for example, when half of the treatments are truly effective, average power is 53.5% and the type I error is 2.5%. Nor does it tell us how much weight a phase 2 result should get as a prior, so a Bayesian design that borrows one (@sec-borrowing) has to justify its borrowing weight by other means.
 
 ## Key points {.unnumbered}
 
-- A p-value is the probability of data at least this extreme if the null were true. It is not the probability that the null is true, it depends on the design that produced the data, and it carries no information about the alternative (ASA 2016; Goodman 2008).
+- A p-value is the probability of data at least this extreme if the null were true. It is not the probability that the null is true, it depends on the design that produced the data, and by itself it does not measure support for any alternative [@wasserstein2016asa_pvalue; @goodman2008dirty_dozen].
 - The false positive risk, $\alpha(1-\pi_a)/[\alpha(1-\pi_a) + (1-\beta)\pi_a]$, depends on the prior probability $\pi_a$ that the drug works. At $\pi_a = 0.1$ and 90% power, a result significant at one-sided 0.025 is wrong about one time in five.
 - The Bayes factor weighs the data against both hypotheses and averages over the prior on the alternative. The averaging creates an Ockham penalty of about $\log n$ in $2\log\mathrm{BF}$, and Lindley's paradox follows: a fixed p-value of 0.01 gives a Bayes factor that rises and then falls below one as $n$ grows.
-- Within the Sellke-Bayarri-Berger class of alternatives (a non-increasing hazard for $Y = -\log p$, not every prior), a two-sided p-value of 0.05 corresponds to a Bayes factor of at most about 2.5, and a posterior probability of the null of at least 29% from even prior odds. The bound is $-e\,p\log p$ (Sellke, Bayarri and Berger 2001).
+- Within the Sellke-Bayarri-Berger class of alternatives (a non-increasing hazard for $Y = -\log p$, not every prior), a two-sided p-value of 0.05 corresponds to a Bayes factor of at most about 2.5, and a posterior probability of the null of at least 29% from even prior odds. The bound is $-e\,p\log p$ [@sellke2001calibration].
 - For an effect in the direction of benefit, the fixed-level test acts when $Z^2$ exceeds $z_\alpha^2 = 3.84$, at any sample size. For a unit-information prior ($I_n\tau^2 = n$), the bar of the Bayes rule is about $\log(1 + n) + C$, with $C = 2\log(\pi_0/\pi_a)$. With equal prior odds the two cross at about $n = e^{3.84} - 1 \approx 46$ ($I_n\tau^2 \approx 46$ for other priors), or about 41.6 with the exact bar. Beyond that the uncalibrated point-null Bayesian bar is higher than that of a single unadjusted look. Holding the type I error at every stopping time raises the bar of this normal-mixture construction by a further $2\log(1/\alpha)$ at large information (@sec-evalues, @sec-sequential). Other sequentially valid procedures have different bars.
 - A Neyman-Pearson most powerful test between simple hypotheses is a Bayes rule for some prior odds and loss ratio. In the symmetric normal example, the fixed-level two-sided test is a Bayes rule whose Bayes-factor threshold falls like $1/\sqrt{q}$ as the information $q$ grows, while a Bayes rule with a fixed threshold has a type I error that goes to zero as $n$ grows. A posterior threshold of 0.975, 0.99 or 0.995 implies a loss ratio of 39, 99 or 199, which the sponsor should defend in the protocol.
 - The FDA draft's success criterion is $\Pr(\delta > a \mid \text{data}) > c$. With a normal likelihood, known variance, a flat prior and $a = 0$, $c = 0.975$ is the one-sided p-value test at 0.025. With $a > 0$ or an informative prior, a sponsor who chooses the calibration route must calibrate the type I error, typically to one-sided 0.025, by algebra in simple models or by simulation in complex designs. At a single look the calibrated criterion is not a lower bar than the p-value test. The benefits of a Bayesian design come from monitoring and multiple arms, and from prior information where strict control of the type I error is relaxed. Later chapters give the cost of each.

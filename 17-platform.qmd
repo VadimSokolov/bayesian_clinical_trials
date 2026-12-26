@@ -31,7 +31,7 @@ $$
 1 - \frac{k+1}{2k} = \frac{k-1}{2k},
 $$ {#eq-shared-saving}
 
-which is 25% for two drugs, 37.5% for four and 40% for five, approaching one half as $k$ grows [@polson2026bayesstandard]. Saville and Berry simulated whole development programs under stated assumptions. Their platform designs found beneficial treatments with fewer patients, fewer patient failures, less time and a greater probability of success than a traditional two-arm strategy [@saville2016efficiencies]. The patients saved are all controls. Whether fewer patients then receive an inferior treatment depends on the actual effects of the experimental treatments.
+which is `r round(100 * platform_shared_control_table(2, m = 80)$saving, 1)`% for two drugs, `r round(100 * platform_shared_control_table(4, m = 80)$saving, 1)`% for four and `r round(100 * platform_shared_control_table(5, m = 80)$saving, 1)`% for five, approaching one half as $k$ grows [@polson2026bayesstandard]. Saville and Berry simulated whole development programs under stated assumptions. Their platform designs found beneficial treatments with fewer patients, fewer patient failures, less time and a greater probability of success than a traditional two-arm strategy [@saville2016efficiencies]. The patients saved are all controls. Whether fewer patients then receive an inferior treatment depends on the actual effects of the experimental treatments.
 
 ```{r}
 #| label: tbl-shared-control
@@ -43,7 +43,7 @@ knitr::kable(tab, digits = 3, align = "rrrr",
     "Patients, shared control", "Fraction saved"))
 ```
 
-The five-drug row of @tbl-shared-control is the example of module 10 of the companion lab: 800 patients become 480. The calculation assumes that all $k$ arms run at the same time, so that each comparison uses the same two arms' data as in a separate trial. Arms that enter later may share fewer controls, and the saving is then smaller. The calculation also treats the $k$ questions as separate. Whether the $k$ results need a joint error rate is discussed under multiplicity across arms.
+The five-drug row of @tbl-shared-control is the example of module 10 of the companion lab: 800 patients become 480. The calculation assumes that all $k$ arms run at the same time, so that each comparison uses the same two arms' data as in a separate trial. Arms that enter later may share fewer controls, and the saving is then smaller. The calculation also treats the $k$ questions as separate. Whether the $k$ results need a joint error rate is taken up in @sec-platform-multiplicity.
 
 ## Definitions: master protocol, basket, umbrella, platform
 
@@ -67,7 +67,7 @@ General MAMS methods calibrate the stopping boundaries through the joint distrib
 
 A comparison added after the start uses only controls randomized from the time it opened, with the same intermediate-outcome rules shifted in time. When the standard of care changed, STAMPEDE changed its control regimen with it, so an arm opened after such a change would have a different control population from one opened before it [@james2016addition].
 
-STAMPEDE added comparisons while earlier ones were still running. New arms were substantial amendments, each requiring ethics and regulatory review before the arm could open. The abiraterone comparison joined this way and, in men starting long-term hormone therapy, abiraterone reduced the hazard of death (hazard ratio 0.63) [@james2016addition; @james2017abiraterone]. The investigators report a correlation of 0.12 between the test statistic of the abiraterone comparison and those of the original arms [@parmar2017].
+STAMPEDE added comparisons while earlier ones were still running. New arms were substantial amendments, each requiring ethics and regulatory review before the arm could open. The abiraterone comparison joined this way and, in men starting long-term hormone therapy, abiraterone reduced the hazard of death (hazard ratio 0.63) [@james2017abiraterone]. The investigators report a correlation of 0.12 between the test statistic of the abiraterone comparison and those of the original arms [@parmar2017].
 
 A common control, prespecified stopping rules, intermediate outcomes and a standing infrastructure were enough to answer several questions in less time than a sequence of separate trials would need [@parmar2014more]. The MAMS error calculation for a fixed family assumes that the family is known, so when arms are added the sponsor has to choose the family and justify the choice. An added arm can be treated as a new family with its own level [@parmar2017], and online error-rate control methods exist for hypotheses that arrive over time [@robertson2023online].
 
@@ -94,13 +94,15 @@ vs <- mapply(platform_contrast_variance, k, 480, sqrt(k))
 tab <- data.frame(k, var_r1 = v1, var_sqrt = vs, gain = 1 - vs / v1,
   corr_r1 = platform_arm_correlation(1),
   corr_sqrt = platform_arm_correlation(sqrt(k)))
+tab[tab$k == 1, c("corr_r1", "corr_sqrt")] <- NA # one arm: no pair of statistics
+options(knitr.kable.NA = "")
 knitr::kable(tab, digits = c(0, 4, 4, 3, 2, 2), align = "rrrrrr",
   col.names = c("Experimental arms", "Variance, equal allocation",
     "Variance, square-root rule", "Gain", "Correlation, equal allocation",
     "Correlation, square-root rule"))
 ```
 
-At 480 total patients (@tbl-allocation) the square-root rule lowers the variance of each contrast by 10% with four arms and 15% with six, so the same power could be reached with about 10 to 15% fewer patients. The control arm is then the largest arm, but a given participant is still less likely to be on control than in a two-arm trial. With four arms and $r = 2$, 2 patients in 6 are on control, compared with 1 in 2.
+At 480 total patients (@tbl-allocation) the square-root rule lowers the variance of each contrast by `r round(100 * tab$gain[tab$k == 4])`% with four arms and `r round(100 * tab$gain[tab$k == 6])`% with six, so the same power could be reached with about `r round(100 * tab$gain[tab$k == 4])` to `r round(100 * tab$gain[tab$k == 6])`% fewer patients. The control arm is then the largest arm, but a given participant is still less likely to be on control than in a two-arm trial. With four arms and $r = 2$, 2 patients in 6 are on control, compared with 1 in 2.
 
 With a shared control, FDA's draft says, sponsors should consider allocating "more participants to the control arm than each individual drug arm" (PDF p. 9). The draft's appendix derives the square-root rule. The EMA draft notes that the rule may not suit an adaptive platform, where each treatment-to-control ratio should ideally stay constant [@fda_master_protocols_2026; @ema_platform_rp_2026]. The protocol should state the allocation ratio and its rationale.
 
@@ -209,7 +211,7 @@ show <- transform(tab,
     3))
 knitr::kable(show, digits = c(0, 0, 1, 1, 3), align = "llrrr", row.names = FALSE,
   col.names = c("History", "Method", "Bias (points)", "RMSE (points)",
-    "Mean smoothing parameter"))
+    "Mean smoothing parameter (proportion scale)"))
 ```
 
 When the true rate is constant, borrowing helps. Pooling cuts the rmse from `r f1(tm("constant", "current", "rmse"))` points for the current period alone to `r f1(tm("constant", "pool", "rmse"))`, and the smoother with learned $\sigma_s$ cuts it to `r f1(tm("constant", "learned", "rmse"))`. Under linear drift, pooling underestimates the current rate by `r f1(-tm("linear drift", "pool", "bias"))` points and has an rmse of `r f1(tm("linear drift", "pool", "rmse"))`, still below the `r f1(tm("linear drift", "current", "rmse"))` of the current period alone. The learned smoother has a downward bias of `r f1(-tm("linear drift", "learned", "bias"))` points and an rmse of `r f1(tm("linear drift", "learned", "rmse"))`. The lowest rmse in this history, `r f1(tm("linear drift", "fixed smoothing, tau=0.03", "rmse"))` points, comes from the smoother with $\sigma_s=0.03$.
@@ -220,15 +222,15 @@ In all three histories the loosest fixed smoother has a lower rmse than the conc
 
 Several simulation studies and reviews examine this trade-off for nonconcurrent controls [@lee2020including; @bofillroig2022model; @bofillroig2023use; @jiang2023nonconcurrent], and the R package ncc implements the analyses [@krotka2023ncc]. FDA's Bayesian draft adds that the relevance of borrowed data depends on recency and on changes in standard of care (see @sec-borrowing and @sec-rar).
 
-## Multiplicity across arms
+## Multiplicity across arms {#sec-platform-multiplicity}
 
 A traditional trial with several treatment arms and one control usually controls the familywise error rate at 0.025, through Bonferroni, Holm, or Dunnett's step-down procedure, because a regulator who approves a drug on one of several comparisons must know how many chances the sponsor had (@sec-multiplicity). Five unrelated drugs from five sponsors would never be put in a common family if each had its own trial, and sharing a control group does not make them clinically related.
 
 ### FDA
 
-FDA's draft "generally does not recommend the use of multiplicity adjustments to strongly control the probability of making at least one type I error across the multiple comparisons of different drugs" (Section H, PDF pp. 18 to 19). Its reason, which the false-positive counts above illustrate, is that "the expected total number of type I errors is the same regardless of whether these comparisons are made in independent trials or in a single trial" (PDF p. 19). Error is controlled for each drug, at that drug's own level. Collignon and colleagues similarly argue that sharing a control arm does not itself call for an additional multiplicity adjustment across substudies investigating different drugs, while recognizing the possibility of multiple false positive regulatory decisions [@collignon2020].
+FDA's draft "generally does not recommend the use of multiplicity adjustments to strongly control the probability of making at least one type I error across the multiple comparisons of different drugs" (Section III.H, PDF pp. 18 to 19). Its reason, which the false-positive counts above illustrate, is that "the expected total number of type I errors is the same regardless of whether these comparisons are made in independent trials or in a single trial" (PDF p. 19). Error is controlled for each drug, at that drug's own level. Collignon and colleagues similarly argue that sharing a control arm does not itself call for an additional multiplicity adjustment across substudies investigating different drugs, while recognizing the possibility of multiple false positive regulatory decisions [@collignon2020].
 
-FDA's draft recommends type I error control across doses, administrations or formulations of one drug and across endpoints for each drug in an intended population. Doses of one drug compared with a shared control, for example, are one family with $d$ comparisons, and the usual tools of @sec-multiplicity apply: Bonferroni, Holm, a graphical procedure, or the Dunnett critical value, which uses the correlation of the shared-control statistics and is less conservative than Bonferroni. For fixed combinations, the draft separately discusses how to show what each component contributes.
+FDA's draft recommends type I error control across doses, administrations or formulations of one drug and across endpoints for each drug in an intended population. Doses of one drug compared with a shared control, for example, are one family with one comparison per dose, and the usual tools of @sec-multiplicity apply: Bonferroni, Holm, a graphical procedure, or the Dunnett critical value, which uses the correlation of the shared-control statistics and is less conservative than Bonferroni. For fixed combinations, the draft separately discusses how to show what each component contributes.
 
 ### EMA
 
@@ -257,7 +259,7 @@ knitr::kable(data.frame(quantity = c("Weight on own data", "Information multiple
 
 ## I-SPY 2: graduation by predictive probability
 
-In I-SPY 2 (@sec-landmark-ispy2) an arm *graduates* in a *signature*, a subtype combination that might become a regulatory indication [@barker2009; @wang2019ispy2], when its Bayesian predictive probability of success in a hypothetical phase 3 trial reaches 85% [@park2016ispy2]. That trial would randomize 300 patients equally between the arm and the I-SPY 2 control treatment, with pathologic complete response (pCR) as endpoint. A posterior probability of benefit, by contrast, says how likely it is that the effect is positive, and nothing about the size and power of the trial that would follow. @tbl-graduation computes both for four illustrative phase 2 results, with 50 patients per arm in the signature and a phase 3 with 150 per arm tested at one-sided 0.025.
+In I-SPY 2 (@sec-landmark-ispy2) an arm *graduates* in a *signature*, a subtype combination that might become a regulatory indication [@barker2009; @wang2019ispy2], when its Bayesian predictive probability of success in a hypothetical phase 3 trial reaches 85% [@park2016ispy2]. That trial would randomize 300 patients equally between the arm and the I-SPY 2 control treatment, with pathologic complete response (pCR) as endpoint. A posterior probability of benefit, by contrast, says how likely it is that the effect is positive, and nothing about the size and power of the trial that would follow. @tbl-graduation computes both by simulation for four illustrative phase 2 results, with 50 patients per arm in the signature and independent uniform, $\mathrm{Beta}(1, 1)$, priors on the two response rates. The phase 3 trial has 150 patients per arm and is analyzed by a pooled two-sample $z$ test at one-sided 0.025.
 
 ```{r}
 #| label: tbl-graduation
@@ -276,7 +278,7 @@ knitr::kable(tab, digits = 3, align = "lrrc", row.names = FALSE,
     "Posterior probability", "Graduates"))
 ```
 
-In the second row the posterior probability that the new arm beats the control is `r pct(tab$post[2])`%, but the predictive probability of phase 3 success is `r pct(tab$pp[2])`%, below the threshold. The predictive probability is lower because a phase 3 trial with 150 patients per arm can fail even when the drug has a real effect. A threshold on the predictive scale ties graduation to the confirmatory trial that would follow, and a sponsor can see at the start what phase 2 result would be enough.
+In the second row the posterior probability that the new arm beats the control is `r pct(tab$post[2])`%, but the predictive probability of phase 3 success is `r pct(tab$pp[2])`%, below the threshold. The predictive probability is lower because the true effect may be smaller than phase 2 suggests, and a phase 3 trial with 150 patients per arm can then fail even though the drug works. A threshold on the predictive scale ties graduation to the confirmatory trial that would follow, and a sponsor can see at the start what phase 2 result would be enough.
 
 Randomization was response adaptive within eight mutually exclusive biomarker subtypes. A fixed share of 20% was held on control [@nanda2020effect], and the remainder went to arms that looked better [@park2016ispy2]. Efficacy and graduation were assessed in the eligible signatures, which overlap. The neratinib and pembrolizumab graduation results are in @sec-landmark-ispy2. Because an arm receives more patients in the subtypes where it does well, its mix of subtypes differs from that of the control group. The raw difference should therefore not be read as the treatment effect, and the analysis needs a model that adjusts for this allocation. @sec-rar describes the mechanism and the critiques.
 
@@ -286,7 +288,7 @@ I-SPY 2 is a phase 2 screening platform. A graduate is a candidate for phase 3 t
 
 GBM AGILE (Adaptive Global Innovative Learning Environment, NCT03970447) is a Bayesian response-adaptive platform in glioblastoma which, unlike I-SPY 2, was designed with registration in mind [@alexander2018adaptive]. It has a seamless phase 2/3 structure. In stage 1 patients are randomized adaptively among the arms and a shared control, and an arm that clears the stage 1 bar graduates to stage 2, with fixed randomization, to confirm the finding for registration. The first completed arm, regorafenib, stopped for limited efficacy [@wen2026regorafenib]. The full account is in @sec-landmark-gbmagile.
 
-Regorafenib's final efficacy criterion required at least 98% posterior probability that its overall-survival hazard ratio was below 1. FDA's Bayesian draft discusses calibrating such a threshold to type I error: in a complex design it is set by simulation so that the familywise type I error rate is controlled at a given level, typically one-sided 0.025, and the simulation report is part of the submission [@fda_bayesian_2026].
+Regorafenib's final efficacy criterion required at least 98% posterior probability that its overall-survival hazard ratio was below 1, and the published report does not say how that cutoff was chosen or what type I error it gives [@wen2026regorafenib]. FDA's Bayesian draft discusses calibrating such a threshold to type I error: in a complex design it is set by simulation so that the familywise type I error rate is controlled at a given level, typically one-sided 0.025, and the simulation report is part of the submission [@fda_bayesian_2026].
 
 ## REMAP-CAP: domains, response-adaptive randomization, and an embedded design
 
@@ -328,9 +330,9 @@ A master protocol needs a sponsor responsible for the platform (the "master prot
 
 Error rates and power can be calculated analytically for some platform designs with added arms. Platforms combining staggered entry, allocation changes and adaptive decisions generally need simulation to assess their full operating characteristics [@choodari2020adding; @meyer2025pearl]. The results go into the simulation report described in @sec-simulation. Meyer and colleagues draw lessons from the EU-PEARL consortium on why and how platform trials should be simulated.
 
-The sponsor of one arm should not see another arm's data, the control arm's results, or enough of the platform's allocation algorithm to infer them. The DMC sees everything. The master protocol's governance section should state who sees what, and the confidentiality agreements for arm sponsors should say the same.
+The sponsor of one arm should not see another arm's interim data, the control arm's interim results, or current adaptive allocation probabilities that would allow those results to be inferred. The DMC sees everything. The master protocol's governance section should state who sees what, and the confidentiality agreements for arm sponsors should say the same.
 
-The DMC charter should list, before any data are seen, the decision rules for each arm (stopping for efficacy, futility, graduation) and state that the DMC can override them for safety but not for convenience. A nonbinding futility rule is a guideline, and the charter should say that the DMC may decline to follow it (@sec-sequential). The decision rules and the allocation algorithm are changed only by protocol amendment, with the simulation report updated accordingly. The operating characteristics must be established again whenever something that affects them changes (@sec-simulation). A late-arriving arm, for example, changes the correlation structure and the allocation ratio, and the previous simulation may no longer apply.
+The DMC charter should list, before any data are seen, the decision rules for each arm (stopping for efficacy, futility, graduation) and state that the DMC can override them for safety but not for convenience. A nonbinding futility rule is a guideline, and the charter should say that the DMC may decline to follow it (@sec-sequential). The decision rules and the allocation algorithm are changed only by protocol amendment, with the simulation report updated accordingly. If unblinded interim comparisons influence the amendment, the assessment of type I error must account for how the new rule was chosen. Simulating the amended design as if it had been fixed at the outset can understate that error (@sec-protocol). The operating characteristics must be established again whenever something that affects them changes (@sec-simulation). A late-arriving arm, for example, changes the correlation structure and the allocation ratio, and the previous simulation may no longer apply.
 
 ::: {.callout-tip title="In the protocol"}
 A master protocol should state, in the master document or an appendix: (1) the families of hypotheses, arm by arm, and the multiplicity method for each family; (2) the control allocation rule and when it changes as arms enter or leave; (3) the definition of a concurrent control, including eligibility; (4) the primary analysis population for each arm, and any use of nonconcurrent data with its method, weight and sensitivity analyses; (5) the simulation report scenarios, including a step change in standard of care; (6) the decision rules and thresholds for each arm, and who may change them; (7) who sees which results, and the information given to arm sponsors; (8) the process and timing for adding an arm, with the 30-day regulatory submission that FDA's draft recommends and the ethics review.
@@ -346,7 +348,7 @@ EPAD's sample-size, borrowing and decision rules were never tested. Before openi
 
 | | $k$ separate two-arm trials | Platform with shared control |
 |------------------|-----------------|-----------------------------------------------------------------|
-| Patients ($k$ = 5, 80 per arm) | 800 | 480 |
+| Patients, five drugs at 80 per arm | 800 | 480 |
 | Control allocation | 1:1 in each trial | $r = 1$ in the 480 above; FDA's draft asks sponsors to consider a larger control arm |
 | Control data used | each trial's own | concurrently eligible controls for primary; rare exceptions agreed with FDA; EMA generally rejects nonconcurrent controls for the primary endpoint |
 | Multiplicity | none across trials | none across unrelated drugs (FDA); family defined per arm; distribution of the number of errors reported |

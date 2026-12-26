@@ -1,7 +1,7 @@
 # Chapter 11. Multiplicity and Shrinkage
 
 <!-- cite:begin -->
-From *Bayesian Clinical Trials* by Alexandra Sokolova, Vadim Sokolov and Nicholas G. Polson (2026), chapter 11. Cite as Sokolova, Sokolov and Polson (2026), *Bayesian Clinical Trials*, edition 1, https://doi.org/10.5281/zenodo.25643988. Book page: https://vsokolov.org/books/bayesian_clinical_trials/. Source: https://github.com/VadimSokolov/bayesian_clinical_trials.
+From *Bayesian Clinical Trials* by Nicholas G. Polson and Vadim Sokolov (2026), chapter 11. Cite as Polson and Sokolov (2026), *Bayesian Clinical Trials*, edition 1, https://doi.org/10.5281/zenodo.25658693. Book page: https://vsokolov.org/books/bayesian_clinical_trials/. Source: https://github.com/VadimSokolov/bayesian_clinical_trials.
 <!-- cite:end -->
 
 Twenty independent tests of useless treatments, each at one sided 0.025, give at least one false positive about 40 percent of the time. The usual remedy raises the threshold for each result, and the chapter explains the Bonferroni, Holm, Hochberg, fixed sequence and graphical procedures. A hierarchical model instead moves each estimate toward the others, which corrects the exaggeration in the best looking result. Such shrinkage does not guarantee a familywise error rate, so when a regulator requires one the Bayesian rule must be calibrated by simulation. The two approaches are compared on a trial of four ulcer operations. For the largest resection against drainage, the Bonferroni adjusted p-value is 0.136, while the hierarchical model gives a probability of 0.92 that the resection causes more dumping syndrome. A single prespecified trend test across the ordered operations has a one sided p-value of 0.0065. FDA's draft on master protocols generally does not recommend adjustment across different drugs in one platform. I-SPY 2, REMAP-CAP and the RECOVERY subgroups are the other examples.
@@ -13,7 +13,7 @@ Bonferroni and Dunn (1961); Dunnett (1955); Holm (1979); Hochberg (1988); Hommel
 ## New results
 
 <!-- results:begin -->
-- [Four operation ulcer trial, adjusted p value against posterior probability](../RESULTS.md#ulcer_bonferroni_vs_posterior) (Section 11.5.2, page 237; computed): In the dumping syndrome data of the four operation ulcer trial, the Bonferroni adjusted one sided p value for 75 percent resection against drainage and vagotomy is 0.1362, while a hierarchical model that ignores the order of the operations gives plug in posterior probability 0.92 that 75 percent resection has the higher dumping rate, on a contrast shrunk from 0.574 to 0.28. New in this book.
+- [Four operation ulcer trial, adjusted p value against posterior probability](../RESULTS.md#ulcer_bonferroni_vs_posterior) (Section 11.5.2, page 240; computed): In the dumping syndrome data of the four operation ulcer trial, the Bonferroni adjusted one sided p value for 75 percent resection against drainage and vagotomy is 0.1362, while a hierarchical model that ignores the order of the operations gives plug in posterior probability 0.92 that 75 percent resection has the higher dumping rate, on a contrast shrunk from 0.574 to 0.280. New in this book.
 <!-- results:end -->
 
 ## Key terms

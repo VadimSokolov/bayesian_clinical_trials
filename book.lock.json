@@ -1,9 +1,9 @@
 {
  "edition": "1",
  "pdf": {
-  "bytes": 7789020,
+  "bytes": 7862579,
   "file": "pdf/bayesian_clinical_trials.pdf",
-  "pages": 608,
+  "pages": 618,
   "parts": [
    {
     "first_page": "i",
@@ -36,326 +36,333 @@
    {
     "first_page": "73",
     "key": "4",
-    "last_page": "98",
-    "pages": 26,
+    "last_page": "100",
+    "pages": 28,
     "title": "Chapter 4. The Regulatory Framework"
    },
    {
-    "first_page": "99",
+    "first_page": "101",
     "key": "5",
-    "last_page": "108",
+    "last_page": "110",
     "pages": 10,
     "title": "Chapter 5. Trial Lifecycle: Phases 1 to 4"
    },
    {
-    "first_page": "111",
+    "first_page": "113",
     "key": "6",
-    "last_page": "138",
+    "last_page": "140",
     "pages": 28,
     "title": "Chapter 6. Prior, Likelihood, Posterior"
    },
    {
-    "first_page": "139",
+    "first_page": "141",
     "key": "7",
-    "last_page": "150",
+    "last_page": "152",
     "pages": 12,
     "title": "Chapter 7. Hierarchical Models: How Much to Pool"
    },
    {
-    "first_page": "151",
+    "first_page": "153",
     "key": "8",
-    "last_page": "176",
+    "last_page": "178",
     "pages": 26,
     "title": "Chapter 8. Weighing Evidence: p-values, Bayes Factors, and Posterior Probabilities"
    },
    {
-    "first_page": "177",
+    "first_page": "179",
     "key": "9",
-    "last_page": "196",
+    "last_page": "198",
     "pages": 20,
     "title": "Chapter 9. Choosing and Defending Priors"
    },
    {
-    "first_page": "199",
+    "first_page": "201",
     "key": "10",
-    "last_page": "222",
+    "last_page": "224",
     "pages": 24,
     "title": "Chapter 10. Error Rates, Power, and Sample Size"
    },
    {
-    "first_page": "223",
+    "first_page": "225",
     "key": "11",
-    "last_page": "244",
+    "last_page": "246",
     "pages": 22,
     "title": "Chapter 11. Multiplicity and Shrinkage"
    },
    {
-    "first_page": "245",
+    "first_page": "247",
     "key": "12",
-    "last_page": "270",
-    "pages": 26,
+    "last_page": "274",
+    "pages": 28,
     "title": "Chapter 12. Interim Looks and the Three Deviation Scales"
    },
    {
-    "first_page": "271",
+    "first_page": "275",
     "key": "13",
-    "last_page": "288",
+    "last_page": "292",
     "pages": 18,
     "title": "Chapter 13. Anytime-Valid Inference and E-values"
    },
    {
-    "first_page": "289",
+    "first_page": "293",
     "key": "14",
-    "last_page": "300",
+    "last_page": "304",
     "pages": 12,
     "title": "Chapter 14. Safety Signals and Safety Monitoring"
    },
    {
-    "first_page": "303",
+    "first_page": "307",
     "key": "15",
-    "last_page": "324",
+    "last_page": "328",
     "pages": 22,
     "title": "Chapter 15. Operating Characteristics by Simulation"
    },
    {
-    "first_page": "325",
+    "first_page": "329",
     "key": "16",
-    "last_page": "350",
+    "last_page": "354",
     "pages": 26,
     "title": "Chapter 16. Predictive Probability, Interim Monitoring, and Stopping"
    },
    {
-    "first_page": "351",
+    "first_page": "355",
     "key": "17",
-    "last_page": "376",
-    "pages": 26,
+    "last_page": "382",
+    "pages": 28,
     "title": "Chapter 17. Response-Adaptive Randomization and Bandits"
    },
    {
-    "first_page": "377",
+    "first_page": "383",
     "key": "18",
-    "last_page": "396",
+    "last_page": "402",
     "pages": 20,
     "title": "Chapter 18. Dose Finding and Dose Optimization"
    },
    {
-    "first_page": "397",
+    "first_page": "403",
     "key": "19",
-    "last_page": "408",
+    "last_page": "414",
     "pages": 12,
     "title": "Chapter 19. Time-to-Event Endpoints"
    },
    {
-    "first_page": "409",
+    "first_page": "415",
     "key": "20",
-    "last_page": "434",
+    "last_page": "440",
     "pages": 26,
     "title": "Chapter 20. Borrowing Information"
    },
    {
-    "first_page": "435",
+    "first_page": "441",
     "key": "21",
-    "last_page": "454",
-    "pages": 20,
+    "last_page": "462",
+    "pages": 22,
     "title": "Chapter 21. Master Protocols and Platform Trials"
    },
    {
-    "first_page": "457",
+    "first_page": "465",
     "key": "22",
-    "last_page": "486",
-    "pages": 30,
+    "last_page": "496",
+    "pages": 32,
     "title": "Chapter 22. Case Studies: Cardiovascular, Alzheimer's and Vaccine Trials"
    },
    {
-    "first_page": "487",
+    "first_page": "497",
     "key": "23",
-    "last_page": "498",
+    "last_page": "508",
     "pages": 12,
     "title": "Chapter 23. Bayes in Landmark Trials"
    },
    {
-    "first_page": "499",
+    "first_page": "509",
     "key": "24",
-    "last_page": "508",
+    "last_page": "518",
     "pages": 10,
     "title": "Chapter 24. Bayesian Reanalyses of Landmark Trials"
    },
    {
-    "first_page": "509",
+    "first_page": "519",
     "key": "25",
-    "last_page": "530",
+    "last_page": "540",
     "pages": 22,
     "title": "Chapter 25. Writing the Bayesian Protocol and Working With Regulators"
    },
    {
-    "first_page": "531",
+    "first_page": "541",
     "key": "",
-    "last_page": "574",
+    "last_page": "584",
     "pages": 44,
     "title": "References"
    },
    {
-    "first_page": "575",
+    "first_page": "585",
     "key": "A",
-    "last_page": "580",
+    "last_page": "590",
     "pages": 6,
     "title": "Appendix A. Notation"
    },
    {
-    "first_page": "581",
+    "first_page": "591",
     "key": "B",
-    "last_page": "586",
+    "last_page": "596",
     "pages": 6,
     "title": "Appendix B. Regulatory Documents and Programs"
    },
    {
-    "first_page": "587",
+    "first_page": "597",
     "key": "C",
-    "last_page": "592",
+    "last_page": "602",
     "pages": 6,
     "title": "Appendix C. Software and Code"
    }
   ],
-  "sha256": "22e8b7cfd228716ba88a2645b44f2366e076d74a43b7e29f93d89237b1ab9b52"
+  "sha256": "54c35e1c975a01a8c680b391d29c78a767656d2690e8bc892f65e8d712ae0049"
  },
  "results": {
   "backward_induction_states": {
    "environment": "res",
    "file": "13-predictive.qmd",
-   "fingerprint": "f1c9da1f4a8f",
+   "fingerprint": "612f3c811d59",
    "label": "res-backward-induction-states",
    "number": "16.6.2",
-   "page": "340",
+   "page": "344",
    "printed": "Section 16.6.2",
-   "verified_fingerprint": "f1c9da1f4a8f",
-   "verified_on": "2026-12-24"
+   "verified_fingerprint": "612f3c811d59",
+   "verified_on": "2026-12-26"
   },
   "bayes_bar_crossing_46": {
    "environment": "res",
    "file": "06-evidence.qmd",
-   "fingerprint": "57cafa67da4d",
+   "fingerprint": "95916e523601",
    "label": "res-bayes-bar-crossing",
    "number": "8.5.1",
-   "page": "159",
+   "page": "161",
    "printed": "Section 8.5.1",
-   "verified_fingerprint": "57cafa67da4d",
-   "verified_on": "2026-12-24"
+   "verified_fingerprint": "95916e523601",
+   "verified_on": "2026-12-26"
   },
   "bnt162b2_beta_binomial_reproduction": {
    "environment": "res",
    "file": "05-bayes.qmd",
-   "fingerprint": "986eb2f15a03",
+   "fingerprint": "0ee0b2080fb4",
    "label": "res-bnt162b2-reproduction",
    "number": "6.6",
-   "page": "120",
+   "page": "122",
    "printed": "Section 6.6",
-   "verified_fingerprint": "986eb2f15a03",
-   "verified_on": "2026-12-24"
+   "verified_fingerprint": "0ee0b2080fb4",
+   "verified_on": "2026-12-26"
   },
   "evidence_tolls_three_scales": {
    "environment": "res",
    "file": "10-sequential.qmd",
-   "fingerprint": "4e33afa426ab",
+   "fingerprint": "fde56e345160",
    "label": "res-evidence-tolls",
    "number": "12.9.1",
-   "page": "259",
+   "page": "261",
    "printed": "Section 12.9.1",
-   "verified_fingerprint": "4e33afa426ab",
-   "verified_on": "2026-12-24"
+   "verified_fingerprint": "fde56e345160",
+   "verified_on": "2026-12-26"
   },
   "moderate_deviation_sample_size": {
    "environment": "res",
    "file": "08-power.qmd",
-   "fingerprint": "c1e9acc70b59",
+   "fingerprint": "dbda643dfd04",
    "label": "res-md-sample-size",
    "number": "10.3.1",
-   "page": "211",
+   "page": "214",
    "printed": "Section 10.3.1",
-   "verified_fingerprint": "c1e9acc70b59",
-   "verified_on": "2026-12-24"
+   "verified_fingerprint": "dbda643dfd04",
+   "verified_on": "2026-12-26"
   },
   "moderate_deviation_select_comparison": {
    "environment": "res",
    "file": "08-power.qmd",
-   "fingerprint": "9da372e7ca5a",
+   "fingerprint": "19057ac8722e",
    "label": "res-md-select-prediction",
    "number": "10.3.5",
-   "page": "215",
+   "page": "217",
    "printed": "Section 10.3.5",
-   "verified_fingerprint": "9da372e7ca5a",
-   "verified_on": "2026-12-24"
+   "verified_fingerprint": "19057ac8722e",
+   "verified_on": "2026-12-26"
   },
   "null_maximum_calibration": {
    "environment": "res",
    "file": "12-simulation.qmd",
-   "fingerprint": "cba86f25be15",
+   "fingerprint": "2de0c5ab4bf1",
    "label": "res-null-max-calibration",
    "number": "15.4",
-   "page": "308",
+   "page": "312",
    "printed": "Section 15.4",
-   "verified_fingerprint": "cba86f25be15",
-   "verified_on": "2026-12-24"
+   "verified_fingerprint": "2de0c5ab4bf1",
+   "verified_on": "2026-12-26"
   },
   "select_reconstruction_medians": {
    "environment": "res",
    "file": "18-cases.qmd",
-   "fingerprint": "a9847d923853",
+   "fingerprint": "7c80c4a32d68",
    "label": "res-select-reconstruction",
    "number": "22.1.1",
-   "page": "461",
+   "page": "469",
    "printed": "Section 22.1.1",
-   "verified_fingerprint": "a9847d923853",
-   "verified_on": "2026-12-24"
+   "verified_fingerprint": "7c80c4a32d68",
+   "verified_on": "2026-12-26"
   },
   "shared_control_false_positive_counts": {
    "environment": "res",
    "file": "17-platform.qmd",
-   "fingerprint": "12b99ff88240",
+   "fingerprint": "d5f09474feea",
    "label": "res-shared-control-counts",
    "number": "21.4.1",
-   "page": "441",
+   "page": "447",
    "printed": "Section 21.4.1",
-   "verified_fingerprint": "12b99ff88240",
-   "verified_on": "2026-12-24"
+   "verified_fingerprint": "d5f09474feea",
+   "verified_on": "2026-12-26"
   },
   "surcharge_seventy_percent": {
    "environment": "res",
    "file": "10-sequential.qmd",
-   "fingerprint": "657df0034f11",
+   "fingerprint": "288957790389",
    "label": "res-seventy-percent",
    "number": "12.9.3",
-   "page": "261",
+   "page": "263",
    "printed": "Section 12.9.3",
-   "verified_fingerprint": "657df0034f11",
-   "verified_on": "2026-12-24"
+   "verified_fingerprint": "288957790389",
+   "verified_on": "2026-12-26"
   },
   "ulcer_bonferroni_vs_posterior": {
    "environment": "res",
    "file": "09-multiplicity.qmd",
-   "fingerprint": "a39f0fe87784",
+   "fingerprint": "7b50425f3898",
    "label": "res-ulcer-reading",
    "number": "11.5.2",
-   "page": "237",
+   "page": "240",
    "printed": "Section 11.5.2",
-   "verified_fingerprint": "a39f0fe87784",
-   "verified_on": "2026-12-24"
+   "verified_fingerprint": "7b50425f3898",
+   "verified_on": "2026-12-26"
   },
   "utility_only_rule_null_declaration": {
    "environment": "res",
    "file": "13-predictive.qmd",
-   "fingerprint": "211e0a64e19f",
+   "fingerprint": "33093359b322",
    "label": "res-utility-only-null",
    "number": "16.6.3",
-   "page": "341",
+   "page": "347",
    "printed": "Section 16.6.3",
-   "verified_fingerprint": "211e0a64e19f",
-   "verified_on": "2026-12-24"
+   "verified_fingerprint": "33093359b322",
+   "verified_on": "2026-12-26"
   }
  },
- "updated": "2026-12-25",
+ "updated": "2026-12-26",
  "zenodo": {
   "concept_doi": "10.5281/zenodo.24122875",
   "doi": "10.5281/zenodo.25643988",
+  "draft": {
+   "doi": "10.5281/zenodo.25658693",
+   "html": "https://zenodo.org/deposit/25658693",
+   "id": 25658693,
+   "reserved_on": "2026-12-26",
+   "version": "1.4.1"
+  },
   "html": "https://zenodo.org/records/25643988",
   "latest_id": 25643988,
   "tag": "v1.4.0",

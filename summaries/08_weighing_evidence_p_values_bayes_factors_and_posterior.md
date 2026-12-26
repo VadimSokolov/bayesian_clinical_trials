@@ -1,10 +1,10 @@
 # Chapter 8. Weighing Evidence: p-values, Bayes Factors, and Posterior Probabilities
 
 <!-- cite:begin -->
-From *Bayesian Clinical Trials* by Alexandra Sokolova, Vadim Sokolov and Nicholas G. Polson (2026), chapter 8. Cite as Sokolova, Sokolov and Polson (2026), *Bayesian Clinical Trials*, edition 1, https://doi.org/10.5281/zenodo.25643988. Book page: https://vsokolov.org/books/bayesian_clinical_trials/. Source: https://github.com/VadimSokolov/bayesian_clinical_trials.
+From *Bayesian Clinical Trials* by Nicholas G. Polson and Vadim Sokolov (2026), chapter 8. Cite as Polson and Sokolov (2026), *Bayesian Clinical Trials*, edition 1, https://doi.org/10.5281/zenodo.25658693. Book page: https://vsokolov.org/books/bayesian_clinical_trials/. Source: https://github.com/VadimSokolov/bayesian_clinical_trials.
 <!-- cite:end -->
 
-The p-value, the Bayes factor and the posterior probability answer three different questions, and they can disagree on the same data. If one drug in ten works and trials have 90 percent power, a result significant at one sided 0.025 is wrong about one time in five. For a broad class of alternatives, a two sided p-value of 0.05 corresponds to a Bayes factor of at most about 2.5. With a fixed p-value of 0.01, the Bayes factor rises and then falls below one as the trial grows, which is Lindley's paradox. A posterior threshold of 0.975 implies that a false approval is counted as 39 times worse than a false rejection, and a sponsor should be ready to defend that ratio. At a single analysis, a posterior criterion calibrated to the same type I error is not easier to meet than the p-value test. The examples are EOLIA, ANDROMEDA-SHOCK and a review of cancer drugs in which only 28 percent of phase 3 trials confirmed phase 2.
+The p-value, the Bayes factor and the posterior probability answer three different questions, and they can disagree on the same data. If one drug in ten works and trials have 90 percent power, a result significant at one sided 0.025 is wrong about one time in five. For a broad class of alternatives, a two sided p-value of 0.05 corresponds to a Bayes factor of at most about 2.5. With a fixed p-value of 0.01, the Bayes factor rises and then falls below one as the trial grows, which is Lindley's paradox. A posterior threshold of 0.975 implies that a false approval is counted as 39 times worse than a false rejection, and a sponsor should be ready to defend that ratio. In the normal model, at a single analysis, a posterior criterion calibrated to the same type I error is not easier to meet than the p-value test. The examples are EOLIA, ANDROMEDA-SHOCK and a review of cancer drugs in which only 28 percent of phase 3 trials confirmed phase 2.
 
 ## From the literature
 
@@ -13,7 +13,7 @@ The ASA statement on p-values (Wasserstein and Lazar 2016) and the dirty dozen (
 ## New results
 
 <!-- results:begin -->
-- [The Bayes factor bar exceeds the fixed level bar once information times prior variance passes about 46 in the large information approximation (41.6 exactly)](../RESULTS.md#bayes_bar_crossing_46) (Section 8.5.1, page 159; computed): Against a single unadjusted look, the uncalibrated Bayes rule with a point null and equal prior odds asks for more evidence than the fixed level test once the data carry about 46 times the information in the prior in the large information approximation (41.6 times in the exact calculation). New in this book.
+- [The Bayes factor bar exceeds the fixed level bar once information times prior variance passes about 46 in the large information approximation (41.6 exactly)](../RESULTS.md#bayes_bar_crossing_46) (Section 8.5.1, page 161; computed): Against a single unadjusted look, the uncalibrated Bayes rule with a point null and equal prior odds asks for more evidence than the fixed level test once the data carry about 46 times the information in the prior in the large information approximation (41.6 times in the exact calculation). New in this book.
 <!-- results:end -->
 
 ## Key terms

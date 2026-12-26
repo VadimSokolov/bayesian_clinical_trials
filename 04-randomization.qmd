@@ -19,7 +19,7 @@ The p-value of @sec-testing, the posterior probabilities of @sec-bayes and the i
 
 ## Why allocate by chance {#sec-randomization-why}
 
-Suppose a new drug is given to some patients and not to others. For any one patient we see the outcome under the treatment received and never the outcome under the other. Write $Y(1)$ for the outcome a patient would have if treated and $Y(0)$ for the outcome if not. The treatment effect for that patient is $Y(1) - Y(0)$, and we can never observe both terms. In the potential outcomes language of @rubin1974estimating this is the fundamental problem of causal inference.
+Suppose a new drug is given to some patients and not to others. For any one patient we see the outcome under the treatment received and never the outcome under the other. Write $Y(1)$ for the outcome a patient would have if treated and $Y(0)$ for the outcome if not. The treatment effect for that patient is $Y(1) - Y(0)$, and we can never observe both terms. In the potential outcomes language of @rubin1974estimating this is what @holland1986statistics called the fundamental problem of causal inference.
 
 Let $D = 1$ mean that the patient was assigned to the drug and $D = 0$ that the patient was not, and assume for now that every patient takes the assigned treatment. The difference in average observed outcomes between the groups can be written as
 
@@ -54,7 +54,7 @@ ggplot(d, aes(est, fill = scheme)) + geom_histogram(bins = 60, alpha = 0.8, posi
   theme_minimal() + theme(legend.position = "top")
 ```
 
-Doctor-chosen estimates scatter around roughly three times the true effect (mean `r round(mean(doc$naive), 2)`), and the drug looks better than it is in `r round(100 * mean(doc$naive > 0.10))` percent of the 1,000 trials. The patients given the drug were `r round(mean(doc$health_gap), 2)` standard deviations healthier than the patients who were not, and nothing in the recorded outcome tells you so. The standard error of the estimate is about the same in the two schemes (`r round(sd(doc$naive), 3)` for the doctor, `r round(sd(coin$naive), 3)` for the coin). The bias persists as the sample size grows, so a larger trial would only make the wrong answer more convincing.
+Doctor-chosen estimates scatter around roughly three times the true effect (mean `r round(mean(doc$naive), 2)`), and the drug looks better than it is in `r round(100 * mean(doc$naive > 0.10))` percent of the 1,000 trials. The patients given the drug were `r round(mean(doc$health_gap), 2)` standard deviations healthier than the patients who were not, and nothing in the recorded outcome tells you so. The standard error of the estimate is about the same in the two schemes (`r sprintf("%.3f", sd(doc$naive))` for the doctor, `r sprintf("%.3f", sd(coin$naive))` for the coin). The bias persists as the sample size grows, so a larger trial would only make the wrong answer more convincing.
 
 ```{r}
 #| label: adjust-health-calc
@@ -71,7 +71,7 @@ A natural reaction is that the analyst should adjust for health. That works when
 set.seed(8)
 r <- t(replicate(300, sim_adjusted_vs_naive(2000)))
 knitr::kable(data.frame(Estimate = c("Truth", "Naive", "Stratified on health"),
-    Value = c(0.100, mean(r[, "naive"]), mean(r[, "adjusted"]))),
+    Value = c(0.100, mean(r[, "naive"]), mean(r[, "adjusted"]))), col.names = c("Analysis", "Average effect (risk difference)"),
   digits = 3, align = "lr")
 ```
 
@@ -79,7 +79,7 @@ In real data the doctor's impression is rarely a clean recorded number, and no s
 
 ## What goes wrong without it {#sec-randomization-failures}
 
-A trial with historical controls gives the new treatment to patients now and compares them with patients treated in the past. Referral patterns, supportive care, diagnostic criteria and even the way outcomes are recorded change over time. Sacks, Chalmers and Smith reviewed studies of six therapies, each of which had been studied with both randomized and historical controls, and found that the historically controlled studies were much more likely than the randomized ones to report the new therapy as better [@sacks1982]. @eq-selection predicts this pattern when the investigator's access to patients and the trend over time both favor the new treatment. FDA's regulation, 21 CFR 314.126(b)(2)(v), does list the historical (external) control among the recognized types of control. The Substantial Evidence draft guidance (June 2026) notes that differences between groups are a particular concern "because of the lack of randomized treatment assignment".
+A trial with historical controls gives the new treatment to patients now and compares them with patients treated in the past. Referral patterns, supportive care, diagnostic criteria and even the way outcomes are recorded change over time. Sacks, Chalmers and Smith reviewed studies of six therapies, each of which had been studied with both randomized and historical controls, and found that the historically controlled studies were much more likely than the randomized ones to report the new therapy as better [@sacks1982]. @eq-selection predicts this pattern when the investigator's access to patients and the trend over time both favor the new treatment. FDA's regulation, 21 CFR 314.126(b)(2)(v), does list the historical (external) control among the recognized types of control. FDA's revised draft guidance on substantial evidence of effectiveness (June 2026) [@fda_single_trial_2026] notes that differences between groups are a particular concern "because of the lack of randomized treatment assignment".
 
 Giving every other patient the new drug looks like a fair procedure, but the person who decides whether the next patient is eligible knows the next assignment. A clinician who knows that the next patient will receive the experimental drug can steer a frail patient away from it, or toward it, by deciding that the patient is not quite eligible or by delaying enrollment by a day. The same is true of any predictable scheme. The Medical Research Council's 1948 streptomycin trial solved this problem with concealed allocation (@sec-randomization-practice).
 
@@ -89,7 +89,7 @@ If patients decide which arm to join, the decision is again related to prognosis
 
 ## Methods of randomization {#sec-randomization-methods}
 
-In this section we assume two arms with 1:1 allocation. Rosenberger and Lachin give a full treatment of the theory [@rosenberger2016randomization]. ICH E9 (section 2.3.2) advises that the block size be kept unknown to the investigators and that the randomization schedule be filed securely by the sponsor or an independent party.
+In this section we assume two arms with 1:1 allocation. Rosenberger and Lachin give a full treatment of the theory [@rosenberger2016randomization].
 
 ### Simple randomization
 
@@ -117,7 +117,7 @@ We simulate trials of 40 and 200 patients with three binary traits. Two are know
 
 ```{r}
 #| label: fig-imbalance
-#| fig-cap: "Imbalance between arms in the proportion with a binary trait, 1,000 simulated trials per method. Left: the trait is known and used by the method (stratified blocks of 4, or Pocock-Simon minimization). Right: the trait is hidden and nobody balances it. Top: trials of 40 patients in total; bottom: 200. The line in each box is the median and the box holds the middle half of the trials; the more extreme trials are not drawn. Stratification and minimization greatly reduce the imbalance in the known trait and do nothing for the hidden one, which is as imbalanced as under simple randomization."
+#| fig-cap: "Imbalance between arms in the proportion with a binary trait, 1,000 simulated trials per method. Left: the known trait, which stratified blocks of 4 and Pocock-Simon minimization use and simple and block randomization ignore. Right: the hidden trait, which no method uses. Top: trials of 40 patients in total; bottom: 200. The line in each box is the median and the box holds the middle half of the trials; the more extreme trials are not drawn. Stratification and minimization greatly reduce the imbalance in the known trait and do nothing for the hidden one, which is as imbalanced as under simple randomization."
 #| code-fold: true
 set.seed(11)
 one <- function(n) {
@@ -149,7 +149,7 @@ A permuted block makes the *number* of patients in each arm equal. It says nothi
 
 In a trial that uses an interactive response technology (IRT, formerly IVRS and IWRS), the investigator does not see a list. The site enters the patient's stratification factors into a web or phone system, and the system returns a kit or bottle number. The number comes from a randomization schedule that an unblinded statistician or the vendor produced before the trial started, using a pseudo-random number generator and a stored seed. The schedule is a table of stratum, sequence number within the stratum, treatment and kit number. It is generated once, checked for balance and validated, and then locked.
 
-The protocol should state the allocation method, the strata and the access controls, so that site staff, monitors and the blinded statistical team cannot see the schedule. ICH E9 advises keeping out of the protocol any detail that would let assignments be predicted, block length in particular. The block sizes, generator settings and seed belong in a separate, restricted randomization specification, from which the schedule can be reproduced.
+The protocol should state the allocation method, the strata and the access controls, so that site staff, monitors and the blinded statistical team cannot see the schedule. ICH E9 advises keeping out of the protocol any detail that would let assignments be predicted, block length in particular. It also asks (section 2.3.2) that the randomization schedule be filed securely by the sponsor or an independent party. The block sizes, generator settings and seed belong in a separate, restricted randomization specification, from which the schedule can be reproduced.
 
 ```{r}
 #| label: irt-schedule
@@ -254,10 +254,10 @@ The coin sequence compresses to about `r round(cr[["coin"]], 2)` of its size. St
 
 ### Arnold's measure of randomness
 
-V. I. Arnold proposed a geometric way to judge how random a set of points on a circle looks [@arnold2006forgotten]. His measure compares their spread with that of independent draws: evenly spaced points are too regular to be random, and clumped points are too close together (@fig-arnold). Applied to a sequence of integers modulo a number, it flags the overly regular ones. A schedule generated by a linear congruential generator with a short period can fail such tests. This is a reason to use a modern generator with a long period, such as the Mersenne Twister (the R default) or PCG64, and not to write one's own.
+V. I. Arnold proposed a geometric way to judge how random a set of points on a circle looks [@arnold2003topology]. His measure compares their spread with that of independent draws: evenly spaced points are too regular to be random, and clumped points are too close together (@fig-arnold). Applied to a sequence of integers modulo a number, it flags the overly regular ones. A schedule generated by a linear congruential generator with a short period can fail such tests. This is a reason to use a modern generator with a long period, such as the Mersenne Twister (the R default) or PCG64, and not to write one's own.
 
 ::: {.callout-note title="Technical note: Arnold's stochasticity parameter" collapse="true"}
-Arnold's measure takes $T$ points on a circle of length $L$ [@arnold2006forgotten]. Sort them and let $x_1,\dots,x_T$ be the gaps between neighbors around the circle, so that $\sum x_i = L$. His *stochasticity parameter* is the normalized sum of squared gaps,
+Arnold's measure takes $T$ points on a circle of length $L$ [@arnold2003topology]. Sort them and let $x_1,\dots,x_T$ be the gaps between neighbors around the circle, so that $\sum x_i = L$. His *stochasticity parameter* is the normalized sum of squared gaps,
 
 $$
 s \;=\; T \sum_{i=1}^{T} \left(\frac{x_i}{L}\right)^{2}, \qquad 1 \le s \le T .
@@ -278,7 +278,7 @@ draws <- replicate(5000, arnold_stochasticity(sample.int(1e6, T, replace = TRUE)
 ci <- quantile(draws, c(0.025, 0.975))
 ```
 
-The arithmetic progression $37i \bmod 100$ sits at about 1.19, near the minimum of 1 for evenly spaced points, which is unmistakably too regular. The power sequence $3^i \bmod 100$ looks more complicated. Its value, about 1.55, is on the regular side of the random range but inside the central 95% interval of random sets, so Arnold's measure on 15 points does not reject it. The value for a draw from R\'s generator (`r round(sc["S"], 2)`) is in the middle of the distribution. With $T = 15$ the random distribution is wide, and a single sequence falling in the interval does not show that it is random. The measure is related to the spacing tests, and Arnold's own motivation was the orbits of $a^t \bmod n$, used in some congruential generators.
+The arithmetic progression $37i \bmod 100$ sits at about `r round(sb["S"], 2)`, near the minimum of 1 for evenly spaced points, which is unmistakably too regular. The power sequence $3^i \bmod 100$ looks more complicated. Its value, about `r round(sa["S"], 2)`, is on the regular side of the random range but inside the central 95% interval of random sets (`r round(ci[1], 2)` to `r round(ci[2], 2)`), so Arnold's measure on 15 points does not reject it. The value for a draw from R's generator (`r round(sc["S"], 2)`) is in the middle of the distribution. With $T = 15$ the random distribution is wide, and a single sequence falling in the interval does not show that it is random. The measure is related to the spacing tests, and Arnold's own motivation was the orbits of $a^t \bmod n$, used in some congruential generators.
 :::
 
 ```{r}
@@ -298,7 +298,7 @@ Since no schedule can be certified random, the sponsor documents the process tha
 
 ## Blinding {#sec-randomization-blinding}
 
-Randomization protects the comparison against bias in *who* receives each treatment. *Blinding*, also called masking, protects it against bias in *what happens afterward*: how patients report symptoms, how investigators care for them and how outcomes are judged. ICH E9 (section 2.3.1) defines a double-blind trial as one in which neither the subject nor any of the investigator or sponsor staff involved in the treatment or clinical evaluation of the subjects are aware of the treatment received.
+Randomization protects the comparison against bias in *who* receives each treatment. *Blinding*, also called masking, protects it against bias in *what happens afterward*: how patients report symptoms, how investigators care for them and how outcomes are judged.
 
 | Level | Who is kept unaware | What it protects against | Limitation |
 |----------------|-----------------------------|-------------------------|------------------------------|
@@ -371,7 +371,7 @@ This note uses the terms prior and posterior, which @sec-bayes defines. An estim
 
 For the hypothetical strategy, the model must include a submodel for what the outcome would have been without the event, with priors on the quantities that the data cannot determine. The data cannot correct those priors, so they need a sensitivity analysis: change the prior on the missing-data mechanism and report how the posterior probability of benefit moves. ICH E9(R1) recommends sensitivity analyses that vary the main estimator's assumptions while keeping the estimand fixed.
 
-The decision rule applies to the posterior of the stated estimand. One such rule, from the FDA draft guidance on Bayesian methodology (January 2026), is $\Pr(\delta > a \mid \text{data}) > c$: the posterior probability that the effect exceeds a minimum relevant value $a$ must be above a threshold $c$ (@sec-evidence). Quoting a posterior probability computed for one estimand in support of another is the same error as quoting an ITT p-value for a per-protocol claim.
+The decision rule applies to the posterior of the stated estimand. One such rule, from the FDA draft guidance on Bayesian methodology (January 2026), is $\Pr(\delta > a \mid \text{data}) > c$, with $\delta$ the treatment effect of the estimand (the $\theta$ above): the posterior probability that the effect exceeds a minimum relevant value $a$ must be above a threshold $c$ (@sec-evidence). Quoting a posterior probability computed for one estimand in support of another is the same error as quoting an ITT p-value for a per-protocol claim.
 :::
 
 ## Why a Bayesian still randomizes {#sec-randomization-bayesian}
@@ -392,7 +392,7 @@ and the first factor drops out of the posterior of $\theta$, provided $\theta$ a
 
 The condition "depends only on recorded data" is the Bayesian counterpart of requiring the selection term of @eq-selection to be zero among patients with the same recorded covariates. Covariate-dependent assignments such as minimization satisfy it, so a Bayesian trial can use them without modeling the assignment, provided the outcome model includes the covariates that were used.
 
-Response-adaptive randomization needs one more step, because the assignment of patient $i$ depends on the outcomes of earlier patients. Let $H_i$ be the recorded history (earlier arms, covariates and outcomes). The sequential likelihood is $\prod_i q_i(d_i \mid H_i)\, p_\theta(y_i \mid d_i, x_i, H_i)$. When the assignment probabilities $q_i$ are known and do not depend on $\theta$ except through the recorded history, they can be omitted, and the posterior for $\theta$ is valid in this sense. The operating characteristics of response-adaptive randomization are a separate issue, treated in @sec-rar and @sec-simulation.
+Response-adaptive randomization needs one more step, because the assignment of patient $i$ depends on the outcomes of earlier patients. Let $H_i$ be the recorded history (earlier arms, covariates and outcomes). The sequential likelihood is $\prod_i q_i(d_i \mid H_i)\, p_\theta(y_i \mid d_i, x_i, H_i)$. When the assignment probabilities $q_i$ are known functions of the recorded history alone, they do not involve $\theta$ and can be omitted, and the posterior for $\theta$ is valid in this sense. The operating characteristics of response-adaptive randomization are a separate issue, treated in @sec-rar and @sec-simulation.
 
 ### The Bayesian arguments for randomizing
 
@@ -400,14 +400,14 @@ The first is Rubin's, just given: randomization makes ignorability true by const
 
 The second is about persuasion. Kadane and Seidenfeld distinguish experiments that inform an investigator from experiments intended to persuade other decision makers, and consider how transparent assignment rules can limit observer bias [@kadane1990randomization]. They also describe nonrandomized alternatives to random allocation.
 
-The third is Berry's, and it is practical. His review of Bayesian clinical trials [@berry2006nrdd] treats randomization as compatible with the Bayesian approach and, in adaptive designs, as a component of it. The allocation probabilities may depend on the accrued data, but patients are still assigned by chance, so there are no selection effects to model.
+The third is Berry's, and it is practical. His review of Bayesian clinical trials [@berry2006nrdd] treats randomization as compatible with the Bayesian approach and, in adaptive designs, as a component of it. The allocation probabilities may depend on the accrued data, but patients are still assigned by chance. Under the conditions above, the assignment factors can be omitted from the likelihood for $\theta$. If the allocation probabilities change during the trial while the standard of care improves, one arm may enroll a larger proportion of its patients in the later, better period and appear more effective. The outcome model must account for that time trend (@sec-rar-drift).
 
 ::: {.callout-note title="Technical note: what changes and what does not" collapse="true"}
 A Bayesian conditions on the data actually observed, so the permutation distribution, which describes assignments that did not happen, does not appear in the posterior. Randomization gives the Bayesian the factorization in @eq-ignorable with a known assignment factor.
 
 With simple randomization, the factorization holds without covariates in the outcome model. Unmeasured prognostic factors are balanced in distribution across arms, so under an appropriate outcome model leaving them out does not bias the marginal treatment effect, though it generally costs precision. Adjusted and unadjusted coefficients can still target different quantities, because some effect measures are non-collapsible (@sec-randomization-covadj).
 
-Under confounding, omitting the confounder biases the posterior, and more data concentrate it around the wrong value. In the simulation of @fig-confounding, the posterior for the doctor-chosen trial concentrates near 0.31, the naive estimate.
+Under confounding, omitting the confounder biases the posterior, and more data concentrate it around the wrong value. In the simulation of @fig-confounding, the posterior for the doctor-chosen trial concentrates near `r round(mean(doc$naive), 2)`, the naive estimate.
 :::
 
 ## Covariate adjustment {#sec-randomization-covadj}
@@ -511,7 +511,7 @@ For time-to-event outcomes the same ideas apply. The marginal effect is expresse
 
 ### Estimators that do not depend on the model being right
 
-A regression model is never exactly correct. For linear models this is a small concern: the treatment coefficient from ordinary least squares remains a valid estimate of the average treatment effect even when the covariate relationships are misspecified. If the model has no treatment by covariate interactions, its standard error should be robust (the Huber-White sandwich estimator), although nominal standard errors are acceptable in two-arm trials with 1:1 allocation [@fda_covadj_2023].
+A regression model is never exactly correct. Suppose randomization gives every patient the same probability of treatment. In a linear model with treatment and baseline covariates and no treatment by covariate interactions, the ordinary least squares treatment coefficient consistently estimates the average treatment effect even when the covariate relationships are misspecified. For this model, FDA recommends that sponsors consider a robust standard error (the Huber-White sandwich estimator), although nominal standard errors are acceptable in two-arm trials with 1:1 allocation [@fda_covadj_2023]. With interactions, the treatment coefficient is the fitted contrast when all the interacting covariates equal zero. To estimate the average effect, average the fitted treatment contrasts over all patients in the trial.
 
 For nonlinear models there are estimators that are consistent and asymptotically normal under any outcome model, because the randomization probabilities are known. Tsiatis and colleagues derived a family that augments the unadjusted estimator with a function of the covariates, and the most efficient member has asymptotic variance no larger than the unadjusted one [@tsiatis2008covariate]. The targeted maximum likelihood estimator of Moore and van der Laan has the same property for binary outcomes [@moore2009covariate], and Rosenblum and van der Laan extended simple standardization-type estimators to generalized linear models [@rosenblum2010simple]. Benkeser and colleagues applied this approach to binary, ordinal and time-to-event outcomes in COVID-19 treatment trials, with software, and evaluated the precision gains by simulation [@benkeser2021improving]. For covariate-adaptive randomization (stratified blocks and minimization), Ye and colleagues gave a robust analysis that is never less efficient than the unadjusted one and has valid standard errors [@ye2023toward].
 
@@ -553,7 +553,7 @@ reg <- data.frame(
 knitr::kable(reg)
 ```
 
-The two agencies differ on interactions. FDA allows a linear model with treatment by covariate interactions as long as the primary estimate is the average treatment effect, and EMA tells sponsors to leave them out of the primary model. The estimators of the previous section gain the most with an interaction model, so a sponsor planning one trial for both agencies should discuss it with them.
+The two agencies differ on interactions. FDA allows treatment by covariate interactions in a linear model used to estimate the average treatment effect. EMA generally recommends leaving these interactions out of the primary model. If substantial interactions are expected, EMA recommends designing the trial to estimate treatment effects separately in the relevant subgroups. A sponsor planning one trial for both agencies should discuss the proposed model and estimand with them.
 
 Neither document requires adjustment. FDA says an unadjusted primary analysis is acceptable, and EMA says adjustment is not always necessary and is advisable when a covariate is strongly or moderately associated with the outcome. Both ask that whatever is done be prespecified.
 
@@ -563,12 +563,12 @@ The FDA guidance states that it does not address Bayesian or machine-learning me
 
 A Bayesian adjusts for covariates by putting them in the outcome model. For the logistic model with treatment indicator $D_i$ and covariates $x_i$, the model is $\mathrm{logit}\,\Pr(Y_i = 1) = \eta_0 + \gamma D_i + \kappa^\top x_i$, where $\eta_0$ is the intercept and $\kappa$ holds the covariate coefficients. The priors are weakly informative: independent normal with mean zero, standard deviation 10 for the intercept and 2.5 for the treatment and covariate coefficients on the log-odds scale after the covariates are standardized. These priors favor moderate coefficients without borrowing external trial data, and they do not change the target. Their influence can be appreciable with sparse outcomes or separation, so a sensitivity analysis should assess it.
 
-The coefficient $\gamma$ is again a conditional effect, and the marginal effect again comes from averaging. For each posterior draw of the coefficients, predict every trial patient's risk under treatment and under control, average over the patients in the trial, and compute the risk difference or log odds ratio. The collection of these values is the posterior of the marginal effect. The method is called Bayesian g-computation, or posterior predictive standardization, and @tbl-covadj-bayes applies it to one simulated trial.
+The coefficient $\gamma$ is again a conditional effect, and the marginal effect again comes from averaging. For each posterior draw of the coefficients, predict every trial patient's risk under treatment and under control, average over the patients in the trial, and compute the risk difference or log odds ratio. The collection of these values is the posterior of the marginal effect for the trial's own patients, with their covariates held fixed. The delta-method standard error of @tbl-covadj-standardize also allows for the sampling variation of the covariates. The method is called Bayesian g-computation, or posterior predictive standardization, and @tbl-covadj-bayes applies it to one simulated trial.
 
 ```{r}
 #| label: tbl-covadj-bayes
 #| code-fold: true
-#| tbl-cap: "Posterior of the marginal risk difference and marginal log odds ratio for one simulated trial of 300 patients, with and without the prognostic covariate in the outcome model (independent zero-mean normal priors with standard deviation 10 for the intercept and 2.5 for the treatment and covariate coefficients, Laplace approximation, 4,000 draws)."
+#| tbl-cap: "Posterior of the marginal risk difference (RD) and marginal log odds ratio (log OR) for one simulated trial of 300 patients, with and without the prognostic covariate in the outcome model (independent zero-mean normal priors with standard deviation 10 for the intercept and 2.5 for the treatment and covariate coefficients, Laplace approximation, 4,000 draws)."
 d <- covadj_sim_trial(300, seed = 21)
 post <- function(f) {
   dr <- covadj_bayes_gcomp(f, d, "trt", seed = 1)
@@ -580,11 +580,11 @@ bt <- rbind(`Treatment only` = post(y ~ trt), `Treatment + covariate` = post(y ~
 knitr::kable(data.frame(Model = rownames(bt), bt, check.names = FALSE), digits = 3, row.names = FALSE)
 ```
 
-The posterior SD of the risk difference falls from `r sprintf("%.3f", bt[1, "RD SD"])` to `r sprintf("%.3f", bt[2, "RD SD"])` when the covariate is added, with the same data and the same prior on the treatment coefficient. The frequentist standardized estimator obtains a similar gain in @tbl-covadj-binary, and the two analyses agree closely on a trial of this size.
+The posterior SD of the risk difference falls from `r sprintf("%.3f", bt[1, "RD SD"])` to `r sprintf("%.3f", bt[2, "RD SD"])` when the covariate is added, with the same data and the same prior on the treatment coefficient. The frequentist standardized estimator obtains a similar gain in @tbl-covadj-binary, and on the same trial it gives a risk difference of `r sprintf("%.3f", std$estimate[1])` with standard error `r sprintf("%.3f", std$se[1])` (@tbl-covadj-standardize), close to the posterior mean and SD of the adjusted model.
 
 When a linear predictor is too rigid, Bayesian additive regression trees (BART) are a natural choice for the outcome model, with the same averaging step [@hill2011bayesian].
 
-Adjustment gains efficiency without an informative prior. So when a Bayesian adaptive design is said to be more efficient than a traditional design, the traditional design in the comparison should include the covariate-adjusted analysis that FDA and EMA recommend. A reduction in sample size that adjustment alone delivers (30 percent in the example above) should not be credited to the Bayesian method. The sample-size arithmetic is that of @sec-power with the variance multiplied by $1 - R^2$.
+Adjustment gains efficiency without an informative prior. So when a Bayesian adaptive design is said to be more efficient than a traditional design, the traditional design in the comparison should include the covariate-adjusted analysis that FDA and EMA recommend. A reduction in sample size that adjustment alone delivers (`r round(100 * (1 - n1 / n0))` percent in the example above) should not be credited to the Bayesian method. The sample-size arithmetic is that of @sec-power with the variance multiplied by $1 - R^2$.
 
 ### Where else adjustment appears
 
@@ -617,7 +617,7 @@ The Medical Research Council trial in acute pulmonary tuberculosis compared stre
 
 ### RECOVERY (2020): randomization at scale, open label, objective endpoint
 
-RECOVERY, a platform trial in UK hospitals, randomized patients with COVID-19 to usual care or to usual care plus dexamethasone, among other arms, without blinding [@recovery_dexamethasone_2021]. Of 11,303 patients randomized from 19 March to 8 June 2020, 2,104 were assigned to dexamethasone and 4,321 to usual care in the comparison reported. Dexamethasone reduced 28-day mortality in patients receiving oxygen or ventilation at randomization. No benefit was shown in those receiving neither. The preliminary results were announced on 16 June 2020, nearly 100 days after the protocol was first drafted, and were adopted into UK practice the same day. Simple randomization and a small number of data items helped, as did the platform design, in which the treatments shared a control group. The analysis was frequentist and by intention to treat, with all randomized patients included. Randomization was central and concealed. The care was open label, so co-interventions could still differ between the arms, but the objective endpoint limits assessment bias. With such an endpoint, open-label randomized evidence can be decisive (first row of @tbl-blinding).
+RECOVERY, a platform trial in UK hospitals, randomized patients with COVID-19 to usual care or to usual care plus dexamethasone, among other arms, without blinding [@recovery_dexamethasone_2021]. Of 11,303 patients randomized from 19 March to 8 June 2020, 2,104 were assigned to dexamethasone and 4,321 to usual care in the comparison reported. Dexamethasone reduced 28-day mortality in patients receiving oxygen or ventilation at randomization. No benefit was shown in those receiving neither. The preliminary results were announced on 16 June 2020, nearly 100 days after the protocol was first drafted, and were adopted into UK practice the same day. Simple randomization and a small number of data items helped, as did the platform design, in which the treatments shared a control group. The analysis was frequentist and by intention to treat, with every patient randomized to dexamethasone or usual care included. Randomization was central and concealed. The care was open label, so co-interventions could still differ between the arms, but the objective endpoint limits assessment bias. With such an endpoint, open-label randomized evidence can be decisive (first row of @tbl-blinding).
 
 ### The Women's Health Initiative (2002): randomization against observational evidence
 
@@ -625,7 +625,7 @@ The Women's Health Initiative randomized healthy postmenopausal women to estroge
 
 ## Key points {.unnumbered}
 
-- Randomization makes the selection term of @eq-selection zero on average, for factors measured or not. Bias from a doctor's choice of patients does not shrink with sample size, and adjustment repairs it only for what was recorded.
+- Randomization makes the selection term of @eq-selection zero on average, for factors measured or not. Bias from a doctor's choice of patients does not shrink with sample size, and adjustment repairs it, at best, only for what was recorded.
 - The standard methods are simple, permuted block (with random block sizes), stratified, and minimization (Pocock-Simon, with a probability of 0.8 or so of following the minimizing arm). Blocks balance the arm sizes, stratification and minimization also balance the known factors, and chance balances the hidden ones on average. Concealment hides the next assignment until the patient is enrolled, and blinding hides the arm afterward. Inadequate concealment is empirically associated with exaggerated treatment effects.
 - A permutation test that follows the randomization controls the type I error under the sharp null of no effect on any patient, without an outcome model. The analysis should mirror the design, so shuffle within blocks and adjust for stratification factors.
 - What makes a schedule valid is the process that produced it. No calculation can certify that a sequence is random: Kolmogorov complexity cannot be computed, and a measure such as Arnold's stochasticity parameter can only flag a pattern. Use a validated generator, record and seal the seed, and check the schedule.
