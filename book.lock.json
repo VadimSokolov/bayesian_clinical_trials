@@ -355,18 +355,11 @@
  "updated": "2026-12-25",
  "zenodo": {
   "concept_doi": "10.5281/zenodo.24122875",
-  "doi": "10.5281/zenodo.24564479",
-  "draft": {
-   "doi": "10.5281/zenodo.25643988",
-   "html": "https://zenodo.org/deposit/25643988",
-   "id": 25643988,
-   "reserved_on": "2026-12-25",
-   "version": "1.4.0"
-  },
-  "html": "https://zenodo.org/records/24564479",
-  "latest_id": 24564479,
-  "tag": "v1.3.1",
-  "version": "1.3.1",
+  "doi": "10.5281/zenodo.25643988",
+  "html": "https://zenodo.org/records/25643988",
+  "latest_id": 25643988,
+  "tag": "v1.4.0",
+  "version": "1.4.0",
   "versions": [
    {
     "doi": "10.5281/zenodo.24122876",
@@ -431,6 +424,14 @@
     "published_on": "2026-11-26",
     "tag": "v1.3.1",
     "version": "1.3.1"
+   },
+   {
+    "doi": "10.5281/zenodo.25643988",
+    "html": "https://zenodo.org/records/25643988",
+    "id": 25643988,
+    "published_on": "2026-12-25",
+    "tag": "v1.4.0",
+    "version": "1.4.0"
    }
   ]
  }
